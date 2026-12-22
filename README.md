@@ -4,6 +4,8 @@ English | [中文](README.zh.md)
 
 This independent development fork of [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) adds a [Web workspace](apps/native/README.md) and an [NSH macOS client](apps/nsh/README.md). They share one Cordis root per host. Each client manages its own layouts and selections. The project is experimental and intended for trusted local development.
 
+**[Download the macOS disk image](https://github.com/ptrdlr14/dsh-native/actions/workflows/nsh-macos.yml)** · Apple Silicon, macOS 14+. Open a successful run and download `Cordis-Desktop-DMG`. Extract the artifact and drag Cordis Desktop from the DMG into Applications. This ad hoc signed client requires a separate local host. See [installation and signed OTA updates](apps/nsh/README.md).
+
 ## Try a composition
 
 With Node.js ^24.22.3 or >=26.13.1 and pnpm 11.28.5, run these commands from a Git checkout.

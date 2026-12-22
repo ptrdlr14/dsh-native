@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
 /dsh-native:
-  en: 93bb4f6aa8666e31
-  zh: c61137fa8a90fb69
+  en: f1081f116941a962
+  zh: f59524332b8e6c64
 /dsh-native/try-a-composition:
   en: f5ab51d6db1010f7
   zh: a08e9e20cdb47582

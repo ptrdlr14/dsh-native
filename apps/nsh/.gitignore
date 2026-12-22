@@ -1,4 +1,8 @@
 .nsh/
+*.secret
+*.cert
+*.nshpkg
+*.dmg
 target/
 Integration-*.tsx
 /src/read-values.ts

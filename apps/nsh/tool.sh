@@ -15,6 +15,8 @@ case "$1" in
   chat-design) cd ../..; exec node --expose-internals --import tsx/esm apps/native/research/natural/chat-lab.mjs --design --macos ;;
   chat-cards) cd ../..; exec node --expose-internals --import tsx/esm apps/native/research/natural/chat-lab.mjs --macos ;;
   linked) cd ../..; exec node --expose-internals --import tsx/esm apps/native/research/natural/lab.mjs --macos ;;
+  ota) shift; exec node ota.mjs "$@" ;;
+  test-ota) exec node test-ota.mjs ;;
   reads) cd ../..; exec node --expose-internals --import tsx/esm apps/nsh/test-reads.mjs ;;
   lab) cd ../..; shift; exec node --import tsx/esm apps/nsh/robot-lab.mjs "$@" ;;
   run) exec nsh run --target macos ;;

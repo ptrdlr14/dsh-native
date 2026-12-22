@@ -246,6 +246,8 @@
     "native:nsh": "bash apps/nsh/tool.sh run",
     "build:nsh": "bash apps/nsh/tool.sh package",
     "release:nsh": "bash apps/nsh/tool.sh release",
+    "ota:nsh": "bash apps/nsh/tool.sh ota",
+    "test:nsh:ota": "bash apps/nsh/tool.sh test-ota",
     "update:nsh": "bash apps/nsh/update-macos.sh",
     "test:nsh": "bash apps/nsh/tool.sh test",
     "test:nsh:macos": "bash apps/nsh/tool.sh macos",

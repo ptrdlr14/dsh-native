@@ -14,15 +14,25 @@
 
 ## 下载与更新
 
-[Cordis Desktop 构建](../../.github/workflows/nsh-macos.yml)面向 macOS 14 及以上的 Apple Silicon Mac。ZIP 只包含 NSH 客户端，使用临时签名，未经 Apple 公证。系统可能拦截下载的应用。只使用自己信任的构建。仍需单独启动 DSH Native 宿主。
+[Cordis Desktop 构建](../../.github/workflows/nsh-macos.yml)面向 macOS 14 及以上的 Apple Silicon Mac。优先下载 [Releases](https://github.com/ptrdlr14/dsh-native/releases) 中的 DMG，也可以从成功的 [CI 构建](https://github.com/ptrdlr14/dsh-native/actions/workflows/nsh-macos.yml)下载并解压 `Cordis-Desktop-DMG`。打开磁盘映像，把 Cordis Desktop 拖到“应用程序”。镜像只包含 NSH 客户端，使用临时签名，未经 Apple 公证。系统可能拦截下载的应用。只使用自己信任的构建。仍需单独启动 DSH Native 宿主。
 
 在仓库根目录使用已登录的 GitHub CLI。运行 `pnpm run update:nsh --ci --check` 可从 `ptrdlr14/dsh-native` 下载最近一次成功的开发构建，验证 SHA-256、签名、版本和架构后删除临时文件。摘要与包来自同一下载渠道，不能独立证明发布者身份。关闭 Cordis Desktop 后，运行 `pnpm run update:nsh --ci` 安装到 `~/Applications/Cordis Desktop.app`。运行 `pnpm run update:nsh` 获取最新公开的稳定版。更新器在同一目录的隐藏文件夹中保留旧应用并打印路径。应用不会自动检查更新。
 
+### 签名界面更新
+
+首次需要安装支持 OTA 的 DMG。在“设置 → 软件更新”中选择“检查更新”，客户端才会向 GitHub Releases 请求 `ptrdlr14/dsh-native` 的签名清单。兼容的新构建可以更新 TSX 和导入的资源。下载后保存在应用数据目录的 `updates/` 中，NSH 验证签名后于下次启动时启用。重启前请处理未发送的草稿并等待当前操作完成。新包首次试运行中断时会恢复到先前可用的代码。DSH 宿主保持运行。升级运行时、原生权限或信任配置仍需新版 DMG。仅生成 CI 产物或草稿不会开启线上更新。
+
 ## 构建与发版
 
-运行 `pnpm run release:nsh` 在 `apps/nsh/dist/release/` 生成 ZIP 和校验文件。可追加版本与正整数构建号，例如 `pnpm run release:nsh 0.1.1 2`。脚本只暂存构建所需文件，在临时目录运行类型检查、组件测试和离屏 AppKit 测试，解压验证后再交付。
+运行 `pnpm run release:nsh` 在 `apps/nsh/dist/release/` 生成主要下载文件 DMG、命令行更新器使用的带版本 ZIP 及 SHA-256 校验文件。可追加版本与正整数构建号，例如 `pnpm run release:nsh 0.1.1 2`。脚本只暂存构建所需文件，在临时目录运行类型检查、组件测试和离屏 AppKit 测试，解压验证后再交付。
 
 向 `native-dev` 推送客户端或相关打包文件会生成保留 14 天的 Actions 产物。要发版，在 GitHub Actions 中选择 Cordis Desktop for macOS 并从 `native-dev` 手动运行。默认 `build` 只构建，`draft` 创建草稿，`publish` 上传完成后公开发布。后两项需输入未使用的三段版本号，例如 `0.1.1`，对应标签为 `nsh-v0.1.1`。已有草稿请从 Releases 页面核对并发布，不要重复创建。
+
+### 向草稿添加签名包
+
+同时交付 DMG 和 OTA 时选择 `draft`。维护者检出草稿对应的提交，在干净工作树中执行 `pnpm run ota:nsh VERSION BUILD --attach-draft`，版本和构建号取自草稿里的 ZIP。该命令在本机签名并验证，只上传 `.nshpkg`、`latest.json` 和 `latest.json.sig`。省略 `--attach-draft` 时只写本地文件。核对产物后再发布草稿。直接选择 `publish` 仅发布完整客户端。GitHub 使用最新公开稳定版，发布缺少 OTA 文件的新版本会中断更新源。界面包与安装包共用递增的构建号。
+
+签名工具从 `DSH_NSH_SIGNING_DIR` 或默认目录 `~/.local/share/dsh-native/nsh-signing` 读取 `root.pub`、`release.secret`、`release.cert`、`update.pub` 和 `update.secret`。根私钥应离线保管。根密钥为当前应用 ID 认证发布密钥，证书需在到期前续签。更新密钥为清单签名。独立分发者需在 `nsh.json` 中配置自己的密钥和仓库。在 Apple Silicon Mac 上运行 `pnpm run test:nsh:ota`，使用临时签名和本机回环服务验证更新、拒绝和恢复。参见 [NSH OTA](https://nsh.dev/docs/ota-updates)。
 
 ## 机械臂模拟
 

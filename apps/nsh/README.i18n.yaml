@@ -9,11 +9,17 @@
   en: b5e48c010ffa7b44
   zh: b8afb19e07b3c3e5
 /cordis-desktop/download-and-update:
-  en: 17e38ee3e7cac589
-  zh: 7c758bb2e2844971
+  en: b06d09796fa7cfc2
+  zh: dd61fb67e3a051a2
+/cordis-desktop/download-and-update/signed-interface-updates:
+  en: c0f3ac36f67b3ed5
+  zh: 296c7f17ec249d63
 /cordis-desktop/build-and-release:
-  en: e5b5b3f2d155f950
-  zh: 9590f382e1b56818
+  en: 1fb9802712bc8e18
+  zh: 1206f279c21d781b
+/cordis-desktop/build-and-release/attach-a-signed-package-to-a-draft:
+  en: f8c8e42314b73d38
+  zh: 7e894f46c79a6c20
 /cordis-desktop/robot-simulation:
   en: 2521a93d6b1e7bf6
   zh: 871a5d6fb181da7f

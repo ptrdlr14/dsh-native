@@ -82,10 +82,18 @@ jobs:
           bash apps/nsh/package-macos.sh "$VERSION" "$GITHUB_RUN_NUMBER" "$RUNNER_TEMP/output"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Cordis Desktop $VERSION ($GITHUB_RUN_NUMBER) · macOS 14+ · Apple Silicon · ad hoc signature, no notarization · host required · $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload macOS disk image (primary download)
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Cordis-Desktop-DMG
+          path: ${{ runner.temp }}/output/*.dmg*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: cordis-desktop-macos-arm64
-          path: ${{ runner.temp }}/output/
+          path: ${{ runner.temp }}/output/*.zip*
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
@@ -102,6 +110,9 @@ jobs:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: cordis-desktop-macos-arm64
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: Cordis-Desktop-DMG
       - name: Create a new version without replacing existing releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -112,14 +123,17 @@ jobs:
         run: |
           set -euo pipefail
           file="Cordis-Desktop-$VERSION-$GITHUB_RUN_NUMBER-macos-arm64.zip"
-          sha256sum --check "$file.sha256"
+          image=Cordis-Desktop-macos-arm64.dmg
+          sha256sum --check "$image.sha256" "$file.sha256"
           tag="nsh-v$VERSION"
           # Build the release as a draft so incomplete uploads are never made public.
           existing=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" --jq '.[].ref')
           if grep -Fxq "refs/tags/$tag" <<< "$existing"; then echo "Tag $tag already exists" >&2; exit 1; fi
           drafts=$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name')
           if grep -Fxq "$tag" <<< "$drafts"; then echo "Release $tag already exists" >&2; exit 1; fi
-          gh release create "$tag" "$file" "$file.sha256" --draft --target "$GITHUB_SHA" \
+          gh release create "$tag" "$image" "$image.sha256" "$file" "$file.sha256" --draft --target "$GITHUB_SHA" \
             --title "Cordis Desktop $VERSION" \
-            --notes "Experimental NSH client for macOS 14+ on Apple Silicon. Ad hoc signed, without Apple notarization. Requires a local DSH Native host. [Setup](https://github.com/$GH_REPO/blob/$GITHUB_SHA/apps/nsh/README.md). Build $GITHUB_RUN_NUMBER from $GITHUB_SHA."
+            --notes "[Download Cordis Desktop.dmg](https://github.com/$GH_REPO/releases/download/$tag/$image) · macOS 14+ · Apple Silicon
+
+          Open the disk image and drag Cordis Desktop to Applications. The ZIP is for the CLI updater. Ad hoc signed, without Apple notarization. Requires a local DSH Native host. [Setup](https://github.com/$GH_REPO/blob/$GITHUB_SHA/apps/nsh/README.md). Build $GITHUB_RUN_NUMBER from $GITHUB_SHA."
           if [[ $DELIVERY == publish ]]; then gh release edit "$tag" --draft=false; fi

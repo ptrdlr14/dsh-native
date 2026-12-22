@@ -2,6 +2,7 @@ import { signal, batch, computed, setColorScheme, type ListRef } from 'nsh'
 import { readFile, writeFile } from 'fs/promises'
 import process from 'process'
 import { shortcuts } from './shortcuts'
+import { createUpdates } from './Updates'
 import { createNavigation } from './navigation'
 import { Channel, credential, type Entry } from './transport'
 
@@ -766,6 +767,7 @@ export function workspace(persistent = true, profile: 'lab' | 'desktop' = 'deskt
     if (turn) void run('conversation.stop', { turn }, selected())
   }
   return {
+    updates: createUpdates(),
     port,
     status,
     hasDrafts,

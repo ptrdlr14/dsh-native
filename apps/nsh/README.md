@@ -14,15 +14,25 @@ On first connection to a configurable host without models, choose Add model or d
 
 ## Download and update
 
-The [Cordis Desktop build](../../.github/workflows/nsh-macos.yml) targets Apple Silicon Macs running macOS 14 or later. The ZIP contains just the NSH client, signed ad hoc without Apple notarization. macOS may block downloaded apps. Use only builds you trust. Start the DSH Native host separately.
+The [Cordis Desktop build](../../.github/workflows/nsh-macos.yml) targets Apple Silicon Macs running macOS 14 or later. Download the DMG from a [release](https://github.com/ptrdlr14/dsh-native/releases) or extract the `Cordis-Desktop-DMG` artifact of a successful [CI run](https://github.com/ptrdlr14/dsh-native/actions/workflows/nsh-macos.yml). Open the disk image and drag Cordis Desktop to Applications. The image contains just the NSH client, signed ad hoc without Apple notarization. macOS may block downloaded apps. Use only builds you trust. Start the DSH Native host separately.
 
 From the repository root with an authenticated GitHub CLI, run `pnpm run update:nsh --ci --check` to download the latest successful development build from `ptrdlr14/dsh-native`, verify its SHA-256, signature, version and architecture, and remove the temporary files. The checksum comes from the same channel and cannot independently identify the publisher. Quit Cordis Desktop and run `pnpm run update:nsh --ci` to install in `~/Applications/Cordis Desktop.app`. Run `pnpm run update:nsh` for the latest public stable version. The updater keeps the previous app in a hidden sibling directory and prints its path. The app does not check for updates automatically.
 
+### Signed interface updates
+
+Install an OTA-enabled DMG once. In Settings → Software Update, choose Check for updates. This is a manual request to GitHub Releases for the signed manifest of `ptrdlr14/dsh-native`. A compatible newer build can update TSX and imported assets. Downloading stages it in the app's data directory under `updates/`. NSH verifies the signature before activation at the next start. Resolve unsent drafts and active operations before restarting. An interrupted first startup returns to the previous working code. The DSH host stays running. Install a new DMG for runtime, native permission or trust configuration changes. A CI artifact or draft alone provides no live update feed.
+
 ## Build and release
 
-Run `pnpm run release:nsh` to produce a ZIP and checksum under `apps/nsh/dist/release/`. Optionally supply a version and positive build number, for example `pnpm run release:nsh 0.1.1 2`. The script stages build inputs in a temporary directory, runs type checks, component and offscreen AppKit tests, then verifies the extracted app before delivery.
+Run `pnpm run release:nsh` to produce the primary DMG, a versioned ZIP for the command-line updater and SHA-256 checksums under `apps/nsh/dist/release/`. Optionally supply a version and positive build number, for example `pnpm run release:nsh 0.1.1 2`. The script stages build inputs in a temporary directory, runs type checks, component and offscreen AppKit tests, then verifies the extracted app before delivery.
 
 Pushing client or packaging changes to `native-dev` creates a workflow artifact retained for 14 days. To release, manually run Cordis Desktop for macOS from `native-dev` in GitHub Actions. The default `build` produces an artifact only. Choose `draft` to prepare a draft or `publish` to publish after upload. Both require an unused three-part version such as `0.1.1`, which maps to tag `nsh-v0.1.1`. Review and publish an existing draft from Releases instead of recreating it.
+
+### Attach a signed package to a draft
+
+Select `draft` to ship the DMG and OTA together. The maintainer checks out the exact draft commit, then runs `pnpm run ota:nsh VERSION BUILD --attach-draft` from a clean tree with the version and build from the draft ZIP. The command signs locally, verifies the package and attaches only the `.nshpkg`, `latest.json` and `latest.json.sig`. Without `--attach-draft`, it writes local files only. Review these assets before publishing the draft. A direct `publish` run ships the full client alone. GitHub serves the latest public stable release, so publishing without OTA assets interrupts the feed. Keep build numbers increasing across packages and installers.
+
+The signer reads `root.pub`, `release.secret`, `release.cert`, `update.pub` and `update.secret` from `DSH_NSH_SIGNING_DIR` or `~/.local/share/dsh-native/nsh-signing`. Keep the root secret offline. The root certifies the release key for this application ID. Renew its certificate before expiry. The update key signs the manifest. Independent distributors must use their own keys and repository in `nsh.json`. Run `pnpm run test:nsh:ota` on an Apple Silicon Mac for a temporary signed loopback test, including rejection and recovery. See [NSH OTA](https://nsh.dev/docs/ota-updates).
 
 ## Robot simulation
 

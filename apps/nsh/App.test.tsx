@@ -45,6 +45,8 @@ test('Settings, appearance and menus', async () => {
   await app.press('id:tab-Agent 预设')
   await app.waitFor('标准模式')
   await app.press('id:tab-内置插件')
+  await app.press('id:tab-软件更新')
+  await app.waitFor('当前使用随应用安装的界面')
   await app.press('id:tab-连接')
   await app.waitFor('连接本机宿主')
   await app.press('id:dismiss')

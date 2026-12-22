@@ -4,6 +4,8 @@
 
 这是基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 独立开发的实验性 Fork，提供 [Web 工作台](apps/native/README.zh.md) 与 [NSH 原生 macOS 客户端](apps/nsh/README.zh.md)。同一宿主中的客户端共享一个 Cordis 根，各自管理布局与选择。项目适用于受信任的本机开发环境。
 
+**[下载 macOS 磁盘映像](https://github.com/ptrdlr14/dsh-native/actions/workflows/nsh-macos.yml)** · 适用于 Apple Silicon 和 macOS 14 及以上版本。打开成功的构建，下载 `Cordis-Desktop-DMG`，解压后打开 DMG，将 Cordis Desktop 拖入“应用程序”。客户端使用临时签名，需要单独启动本机宿主。详见[安装与签名 OTA 更新](apps/nsh/README.zh.md)。
+
 ## 体验组合
 
 准备 Node.js ^24.22.3 或 >=26.13.1 和 pnpm 11.28.5，在 Git 工作树根目录运行以下命令。

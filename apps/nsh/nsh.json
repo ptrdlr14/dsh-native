@@ -1,8 +1,13 @@
 {
   "name": "Cordis Desktop",
   "id": "local.cordis.desktop.nsh",
-  "version": "0.1.1",
-  "build": 2,
+  "version": "0.1.2",
+  "build": 5,
+  "updater": {
+    "github": "ptrdlr14/dsh-native",
+    "publicKey": "FdowqqAoUWh2CM0FoG4OazIlbgyFn3y9p1HqYYVHMc8=",
+    "packages": { "roots": ["XAON2AWtauWMs2M5phSAdZBzyxsxIqyOEXEnJ6z+A/c="] }
+  },
   "capabilities": {
     "network": {
       "http": [

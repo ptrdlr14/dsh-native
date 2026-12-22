@@ -48,10 +48,30 @@ codesign --verify --deep --strict --verbose=2 "$app"
 [[ $(plutil -extract CFBundleVersion raw -o - "$plist") == "$build" ]]
 executable=$(plutil -extract CFBundleExecutable raw -o - "$plist")
 lipo "$app/Contents/MacOS/$executable" -verify_arch arm64
+# GitHub's latest/download links need a stable name. The ZIP stays versioned for the CLI updater.
+image=Cordis-Desktop-macos-arm64.dmg
+mkdir "$stage/image"
+ditto "$app" "$stage/image/Cordis Desktop.app"
+ln -s /Applications "$stage/image/Applications"
+hdiutil create -quiet -fs HFS+ -format UDZO -volname 'Cordis Desktop' -srcfolder "$stage/image" "$stage/$image"
+hdiutil verify -quiet "$stage/$image"
+mount="$stage/mounted"
+mkdir "$mount"
+hdiutil attach -quiet -readonly -nobrowse -noautoopen -mountpoint "$mount" "$stage/$image"
+trap 'hdiutil detach -quiet "$mount" && rm -rf "$stage"' EXIT
+[[ $(readlink "$mount/Applications") == /Applications ]]
+codesign --verify --deep --strict "$mount/Cordis Desktop.app"
+cmp "$mount/Cordis Desktop.app/Contents/MacOS/$executable" "$app/Contents/MacOS/$executable"
+hdiutil detach -quiet "$mount"
+trap 'rm -rf "$stage"' EXIT
+mv "$stage/$image" "$out/$image"
 mv "$stage/$name" "$out/$name"
 (
   cd "$out"
-  shasum -a 256 "$name" > "$name.sha256"
-  shasum -a 256 -c "$name.sha256"
+  for artifact in "$image" "$name"; do
+    shasum -a 256 "$artifact" > "$artifact.sha256"
+    shasum -a 256 -c "$artifact.sha256"
+  done
 )
+echo "$out/$image"
 echo "$out/$name"

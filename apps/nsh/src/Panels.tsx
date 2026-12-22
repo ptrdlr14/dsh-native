@@ -1,5 +1,6 @@
 import { View, Scroll, List, signal, windowSize, type JSX } from 'nsh'
 import { Action, Label, Space, Icon, Choice, Field, Sheet, Palette } from './ui'
+import { Updates } from './Updates'
 import type { Glyph } from './ui/icons'
 import { routeKey, type Store, type Route, type Panel } from './store'
 
@@ -9,6 +10,7 @@ const sections: { title: string; icon: Glyph }[] = [
   { title: '内置插件', icon: 'sliders' },
   { title: 'Agent 预设', icon: 'preset' },
   { title: '连接', icon: 'refresh' },
+  { title: '软件更新', icon: 'down' },
 ]
 const schemes = [
   { title: '浅色', value: 'light', icon: 'sun' },
@@ -716,6 +718,9 @@ export function Panels(p: { s: Store }) {
             </If>
             <If when={s.tab() === '连接'}>
               <Connection s={s} />
+            </If>
+            <If when={s.tab() === '软件更新'}>
+              <Updates s={s} />
             </If>
             <If when={s.tab() === '内置插件'}>
               <Plugins s={s} />
