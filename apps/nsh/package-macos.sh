@@ -10,17 +10,21 @@ if [[ ! $version =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ || ! $bu
   echo 'Expected a version such as 0.1.0 and a positive integer build number.' >&2
   exit 2
 fi
-arch=$(uname -m)
-[[ $(uname -s) == Darwin && $arch == arm64 ]] || { echo 'This package targets Apple Silicon Macs.' >&2; exit 2; }
+[[ $(uname -s) == Darwin ]] || { echo 'Use a Mac to build this package.' >&2; exit 2; }
 [[ $(nsh --version) == 'nsh 0.10.1 '* ]] || { echo 'Install NSH 0.10.1.' >&2; exit 2; }
-# Prefer the runtime shipped and verified with this exact CLI, even if Rust is installed.
-runtime="$(dirname "$(command -v nsh)")/../runtime"
-if [[ -z ${NSH_RUNTIME:-} && -x "$runtime/macos/nsh-macos-app" ]]; then
-  export NSH_RUNTIME="$(cd "$runtime" && pwd)"
+# Run tests with the host CLI. Only packaging uses the target's release runtime.
+runtime=${NSH_PACKAGE_RUNTIME:-${NSH_RUNTIME:-"$(dirname "$(command -v nsh)")/../runtime"}}
+if [[ ! -x "$runtime/macos/nsh-macos-app" ]]; then
+  echo 'Set NSH_PACKAGE_RUNTIME to the NSH 0.10.1 arm64 runtime directory.' >&2
+  exit 2
 fi
+runtime=$(cd "$runtime" && pwd)
+lipo "$runtime/macos/nsh-macos-app" -verify_arch arm64
 stage=$(mktemp -d "${TMPDIR:-/tmp}/cordis-macos.XXXXXXXX")
 trap 'rm -rf "$stage"' EXIT
-mkdir -p "$stage/app" "$out"
+# Use the same complete runner on both hosts without fetching an optional linker.
+mkdir -p "$stage/app" "$stage/target/macos" "$out"
+cp "$runtime/macos/nsh-macos-app" "$stage/target/macos/"
 cp -R App.tsx Preview.tsx App.test.tsx src assets nsh.json tsconfig.json "$stage/app/"
 cp ../../packages/interaction/semantic-actions/src/read-values.ts "$stage/app/src/read-values.ts"
 icon="$PWD/../desktop/resources/icon-macos.png"
@@ -30,9 +34,9 @@ icon="$PWD/../desktop/resources/icon-macos.png"
   nsh build
   nsh test
   nsh test --target macos --headless
-  nsh package --target macos --icon "$icon" --app-version "$version" --build "$build" --sign - --out "$stage/package"
+  NSH_RUNTIME="$stage/target" nsh package --target macos --arch arm64 --icon "$icon" --app-version "$version" --build "$build" --sign - --out "$stage/package"
 )
-name="Cordis-Desktop-${version}-${build}-macos-${arch}.zip"
+name="Cordis-Desktop-${version}-${build}-macos-arm64.zip"
 app="$stage/package/Cordis Desktop.app"
 ditto -c -k --keepParent "$app" "$stage/$name"
 ditto -x -k "$stage/$name" "$stage/unpacked"

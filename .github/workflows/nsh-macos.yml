@@ -15,10 +15,10 @@ on:
         type: string
         required: false
       runner:
-        description: 'Apple Silicon runner. Select macOS 15 if the latest image is unavailable.'
+        description: 'Build host. The packaged application always targets Apple Silicon.'
         type: choice
-        options: [macos-latest, macos-15]
-        default: macos-latest
+        options: [macos-26-intel, macos-latest, macos-15]
+        default: macos-26-intel
         required: true
       delivery:
         description: 'A build produces only a downloadable workflow artifact.'
@@ -32,7 +32,7 @@ permissions:
 
 jobs:
   package:
-    runs-on: ${{ inputs.runner == 'macos-15' && 'macos-15' || 'macos-latest' }}
+    runs-on: ${{ inputs.runner == 'macos-15' && 'macos-15' || inputs.runner == 'macos-latest' && 'macos-latest' || 'macos-26-intel' }}
     timeout-minutes: 15
     outputs:
       version: ${{ steps.package.outputs.version }}
@@ -44,15 +44,28 @@ jobs:
             apps/nsh
             apps/desktop/resources
             packages/interaction/semantic-actions/src
-      - name: Install verified NSH 0.10.1 for Apple Silicon
+      - name: Install the native NSH CLI and verified Apple Silicon runtime
         shell: bash
         run: |
           set -euo pipefail
-          test "$(uname -m)" = arm64
           cd "$RUNNER_TEMP"
-          curl --fail --location --retry 3 --output nsh.tar.gz https://github.com/longbridge/nsh/releases/download/v0.10.1/nsh-macos-arm64.tar.gz
-          echo 'cc5d47a2b914517ccf87d1077562daf8c4f1849ae2bd5a885290642f1aa50678  nsh.tar.gz' | shasum -a 256 -c -
-          tar -xzf nsh.tar.gz
+          fetch_nsh() {
+            local file="nsh-macos-$1.tar.gz"
+            curl --fail --location --retry 3 --output "$file" "https://github.com/longbridge/nsh/releases/download/v0.10.1/$file"
+            echo "$2  $file" | shasum -a 256 -c -
+          }
+          fetch_nsh arm64 cc5d47a2b914517ccf87d1077562daf8c4f1849ae2bd5a885290642f1aa50678
+          case "$(uname -m)" in
+            arm64) tar -xzf nsh-macos-arm64.tar.gz ;;
+            x86_64)
+              fetch_nsh x86_64 c30785be36c32b79ab788fd0aa60a2b316a4bb188a43daf3311490b36f7835e3
+              tar -xzf nsh-macos-x86_64.tar.gz
+              mkdir target
+              tar -xzf nsh-macos-arm64.tar.gz -C target nsh/runtime/macos/nsh-macos-app
+              echo "NSH_PACKAGE_RUNTIME=$RUNNER_TEMP/target/nsh/runtime" >> "$GITHUB_ENV"
+              ;;
+            *) exit 2 ;;
+          esac
           echo "$RUNNER_TEMP/nsh/bin" >> "$GITHUB_PATH"
       - name: Test, package and verify the extracted app
         id: package
