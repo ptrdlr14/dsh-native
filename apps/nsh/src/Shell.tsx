@@ -12,6 +12,7 @@ import { shortcuts } from './shortcuts'
 export function Shell(p: {
   port?: number
   preview?: boolean
+  welcome?: boolean
   initial?: string
   preferences?: boolean
   lab?: boolean
@@ -108,7 +109,7 @@ export function Shell(p: {
   installRenderers(s, p.activate)
   // Existing development launchers keep their generated entry until the window closes.
   const initial = p.initial ?? (p.lab ? shortcuts[0]?.resource : undefined)
-  if (!p.preview) void s.start(p.port, initial)
+  if (!p.preview) void s.start(p.port, initial, p.welcome)
   cleanup(s.close)
   return (
     <View class="flex-row flex-1 bg-background" testID="shell">

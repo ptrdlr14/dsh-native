@@ -6,8 +6,14 @@
   en: e82da055b2cbd46c
   zh: cd3ca6f59118bbbc
 /cordis-desktop/run:
-  en: fe40a00dcfaf4c6e
-  zh: 6c91805e495a01e4
+  en: b5e48c010ffa7b44
+  zh: b8afb19e07b3c3e5
+/cordis-desktop/download-and-update:
+  en: 17e38ee3e7cac589
+  zh: 7c758bb2e2844971
+/cordis-desktop/build-and-release:
+  en: e5b5b3f2d155f950
+  zh: 9590f382e1b56818
 /cordis-desktop/robot-simulation:
   en: 2521a93d6b1e7bf6
   zh: 871a5d6fb181da7f

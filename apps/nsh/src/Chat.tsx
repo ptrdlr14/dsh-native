@@ -17,7 +17,7 @@ function Composer(p: { s: Store; width: number; hero: boolean }) {
             kind="pill"
             icon="directory"
             size={14}
-            text="默认工作区"
+            text={s.folder()}
             label="选择工作区"
             end="angle"
             onPress={() => {
@@ -129,16 +129,18 @@ function Composer(p: { s: Store; width: number; hero: boolean }) {
             <If
               when={!s.selected() && s.models()?.entries.length}
               else={
-                <Action
+                <Commands
                   id="model-picker"
                   kind="pill"
                   text={model()}
                   label="选择模型"
                   tone="muted-foreground"
-                  end="angle"
-                  onPress={() => {
-                    s.settings('模型')
-                  }}
+                  top
+                  arrow
+                  items={[
+                    { text: s.selected() ? model() : '暂无可用模型', disabled: true, onPress: () => {} },
+                    { text: '模型设置', icon: 'gear', onPress: () => s.settings('模型') },
+                  ]}
                 />
               }
             >

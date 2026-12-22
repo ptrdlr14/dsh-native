@@ -1791,6 +1791,32 @@ body:has([data-style-variant='dshShell']) {
     content: '✓';
     margin-left: auto;
   }
+  .nativeTitles {
+    position: fixed;
+    z-index: 90;
+    overflow: auto;
+    padding: 6px;
+    border: 1px solid var(--stroke);
+    border-radius: 16px;
+    background: var(--layer);
+    box-shadow: var(--elevation);
+  }
+  .nativeTitles button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    padding: 9px 12px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--ink);
+    border-radius: 10px;
+    background: transparent;
+    border: 0;
+  }
+  .nativeTitles button:hover,
+  .nativeTitles button[aria-selected='true'] { background: var(--hover); }
   .nativeWelcome {
     width: min(380px, calc(100vw - 32px));
     border: none;

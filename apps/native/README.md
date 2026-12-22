@@ -48,6 +48,8 @@ Only the originating client can interact with the current form. Native Web windo
 
 Select 添加到工作台 on the current card to save an independent layout. Web saves to Studio in the current profile, with the usual pairing step on open. NSH saves a local copy. Only the stable form ID and placement carry over. Inputs, quotes, temporary references and permissions stay behind. The temporary Web demo profile lasts until shutdown. See the [composition trial](research/natural/README.md) for reviewing, loading and replacing plans.
 
+In the Native Web composer, type `/` to open commands. Type `@` after whitespace or at the beginning to filter visible sidebar titles, then use the arrow keys and Enter to insert a title. Escape dismisses the list. This inserts plain text without attaching messages or files. Searching sessions keeps the chat draft separate from the search input.
+
 ## Web comparison
 
 Use /parity.html to compare the home page, account, settings, models, plugins, automation and narrow screens. The slider and magnified differences use equal-sized captures of official Web 0.2.1-rc.5 and a blank Profile. Native renders its own tree with official icons and wordmark and the Cordis Native tab label.

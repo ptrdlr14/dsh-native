@@ -1,0 +1,106 @@
+name: Cordis Desktop for macOS
+
+on:
+  push:
+    branches: [native-dev]
+    paths:
+      - 'apps/nsh/**'
+      - 'apps/desktop/resources/icon-macos.png'
+      - 'packages/interaction/semantic-actions/src/read-values.ts'
+      - '.github/workflows/nsh-macos.yml'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'App version (X.Y.Z). Leave blank for the repository version in a test build.'
+        type: string
+        required: false
+      delivery:
+        description: 'A build produces only a downloadable workflow artifact.'
+        type: choice
+        options: [build, draft, publish]
+        default: build
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            apps/nsh
+            apps/desktop/resources
+            packages/interaction/semantic-actions/src
+      - name: Install verified NSH 0.10.1 for Apple Silicon
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --output nsh.tar.gz https://github.com/longbridge/nsh/releases/download/v0.10.1/nsh-macos-arm64.tar.gz
+          echo 'cc5d47a2b914517ccf87d1077562daf8c4f1849ae2bd5a885290642f1aa50678  nsh.tar.gz' | shasum -a 256 -c -
+          tar -xzf nsh.tar.gz
+          echo "$RUNNER_TEMP/nsh/bin" >> "$GITHUB_PATH"
+      - name: Test, package and verify the extracted app
+        id: package
+        env:
+          VERSION: ${{ inputs.version }}
+          DELIVERY: ${{ inputs.delivery || 'build' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z $VERSION ]]; then
+            [[ $DELIVERY == build ]] || { echo 'A release needs an explicit version.' >&2; exit 2; }
+            VERSION=$(plutil -extract version raw -o - apps/nsh/nsh.json)
+          fi
+          bash apps/nsh/package-macos.sh "$VERSION" "$GITHUB_RUN_NUMBER" "$RUNNER_TEMP/output"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Cordis Desktop $VERSION ($GITHUB_RUN_NUMBER) · macOS 14+ · Apple Silicon · ad hoc signature, no notarization · host required · $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: cordis-desktop-macos-arm64
+          path: ${{ runner.temp }}/output/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  release:
+    needs: package
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/native-dev' && (inputs.delivery == 'draft' || inputs.delivery == 'publish')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency: nsh-release-${{ needs.package.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: cordis-desktop-macos-arm64
+      - name: Create a new version without replacing existing releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.package.outputs.version }}
+          DELIVERY: ${{ inputs.delivery }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          file="Cordis-Desktop-$VERSION-$GITHUB_RUN_NUMBER-macos-arm64.zip"
+          sha256sum --check "$file.sha256"
+          tag="nsh-v$VERSION"
+          # Build the release as a draft so incomplete uploads are never made public.
+          existing=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$tag" <<< "$existing"; then echo "Tag $tag already exists" >&2; exit 1; fi
+          drafts=$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name')
+          if grep -Fxq "$tag" <<< "$drafts"; then echo "Release $tag already exists" >&2; exit 1; fi
+          gh release create "$tag" "$file" "$file.sha256" --draft --target "$GITHUB_SHA" \
+            --title "Cordis Desktop $VERSION" \
+            --notes "Experimental NSH client for macOS 14+ on Apple Silicon. Ad hoc signed, without Apple notarization. Requires a local DSH Native host. [Setup](https://github.com/$GH_REPO/blob/$GITHUB_SHA/apps/nsh/README.md). Build $GITHUB_RUN_NUMBER from $GITHUB_SHA."
+          if [[ $DELIVERY == publish ]]; then gh release edit "$tag" --draft=false; fi

@@ -35,6 +35,7 @@ type Task = { content: string; status: string }
 type Scheme = 'light' | 'dark' | 'system'
 export type Panel =
   | ''
+  | 'welcome'
   | 'settings'
   | 'plugins'
   | 'automation'
@@ -56,6 +57,7 @@ export type LocalPart = {
 type LocalCopy = { number: number; renderer?: string; hidden?: string[]; parts?: LocalPart[] }
 type Library = { selected: number; next: number; copies: LocalCopy[]; title?: string }
 type Preferences = {
+  welcomeDismissed?: boolean
   libraries?: Record<string, Library>
   port: number
   scheme: Scheme
@@ -98,6 +100,36 @@ export function workspace(persistent = true, profile: 'lab' | 'desktop' = 'deskt
     query = signal(''),
     recent = signal(true),
     expanded = signal(true)
+  // Keep sidebar organization local to this connection, separate from filesystem access.
+  const folders = signal(['默认工作区'])
+  const folder = signal('默认工作区')
+  const groups = signal(new Map<string, string>())
+  const archived = signal(new Set<string>())
+  const visibility = signal<'active' | 'all' | 'archived'>('active')
+  const grouping = signal<'workspace' | 'tree' | 'flat'>('workspace')
+  const opened = signal(new Map<string, number>())
+  let order = 0
+  function switchFolder(name: string) {
+    if (!folders().includes(name)) return
+    folder.set(name)
+    select('')
+    expanded.set(true)
+    panel.set('')
+    page.set('chat')
+  }
+  function addFolder(value: string) {
+    const name = value.trim()
+    if (!name || name.length > 60 || folders().includes(name)) return
+    folders.update(list => [...list, name])
+    switchFolder(name)
+  }
+  function toggleArchive(id: string) {
+    if (!sessions().some(item => item.sessionId === id)) return
+    const next = new Set(archived())
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    archived.set(next)
+  }
   const sending = signal(false),
     changing = signal(false),
     paging = signal(false)
@@ -127,8 +159,16 @@ export function workspace(persistent = true, profile: 'lab' | 'desktop' = 'deskt
   const model = computed(() => models()?.entries.find(r => routeKey(r) === choice()))
   const title = computed(() => sessions().find(t => t.sessionId === selected())?.title ?? '新会话')
   const filtered = computed(() => {
-    const rows = sessions().filter(t => t.title.toLowerCase().includes(query().trim().toLowerCase()))
-    return recent() ? rows.reverse() : rows
+    const rows = sessions().filter(
+      t =>
+        (visibility() === 'all' || archived().has(t.sessionId) === (visibility() === 'archived')) &&
+        t.title.toLowerCase().includes(query().trim().toLowerCase()),
+    )
+    return recent()
+      ? rows
+        .reverse()
+        .sort((a, b) => (opened().get(b.sessionId) ?? 0) - (opened().get(a.sessionId) ?? 0))
+      : rows
   })
   const slots = new Map<string, Slot>()
   let channel: Channel | undefined,
@@ -194,16 +234,24 @@ export function workspace(persistent = true, profile: 'lab' | 'desktop' = 'deskt
     if (group.selected === 0) return
     saveLibrary({ ...group, selected: 0, copies: group.copies.filter(c => c.number !== group.selected) })
   }
+  function finishWelcome(configure = false) {
+    if (panel() !== 'welcome') return
+    prefer({ welcomeDismissed: true })
+    if (configure && online() && can('settings.provider')) settings('模型')
+    else panel.set('')
+  }
   function settings(page = '通用设置') {
     tab.set(page)
     panel.set('settings')
   }
+  const draftKey = (sid: string) => sid || 'new:' + folder()
   function edit(text: string) {
     editorVersion++
-    versions.set(selected(), editorVersion)
+    const key = draftKey(selected())
+    versions.set(key, editorVersion)
     draft.set(text)
-    if (text) drafts.set(selected(), text)
-    else drafts.delete(selected())
+    if (text) drafts.set(key, text)
+    else drafts.delete(key)
     hasDrafts.set(drafts.size > 0)
   }
   function find(id: string, sid = '') {
@@ -260,6 +308,7 @@ export function workspace(persistent = true, profile: 'lab' | 'desktop' = 'deskt
         break
     }
   }
+  let offerWelcome = false
   function project(id: string, value: unknown) {
     if (additionalSource(id)) additional.update(previous => new Map(previous).set(id, value))
     switch (id) {
@@ -269,6 +318,20 @@ export function workspace(persistent = true, profile: 'lab' | 'desktop' = 'deskt
       case settingsId: {
         const data = value as Settings
         models.set(data)
+        if (offerWelcome) {
+          offerWelcome = false
+          if (
+            !prefs().welcomeDismissed &&
+            !data.entries.length &&
+            can('settings.provider') &&
+            page() === 'chat' &&
+            !selected() &&
+            !draft() &&
+            !panel()
+          )
+            panel.set('welcome')
+        }
+        if (data.entries.length && panel() === 'welcome') panel.set('')
         if (!model())
           choice.set(
             data.selected
@@ -429,7 +492,12 @@ export function workspace(persistent = true, profile: 'lab' | 'desktop' = 'deskt
     epoch++
     page.set('chat')
     selected.set(sid)
-    draft.set(drafts.get(sid) ?? '')
+    if (sid) {
+      folder.set(groups().get(sid) ?? '默认工作区')
+      opened.update(times => new Map(times).set(sid, ++order))
+      expanded.set(true)
+    }
+    draft.set(drafts.get(draftKey(sid)) ?? '')
     notice.set('')
     sync()
   }
@@ -437,6 +505,7 @@ export function workspace(persistent = true, profile: 'lab' | 'desktop' = 'deskt
     liveCard.set(undefined)
     entries.set([])
     for (const id of [...slots.keys()]) clear(id)
+    if (panel() === 'welcome') panel.set('')
     online.set(false)
     role.set('')
   }
@@ -449,6 +518,12 @@ export function workspace(persistent = true, profile: 'lab' | 'desktop' = 'deskt
     reset()
     if (number !== port()) {
       port.set(number)
+      folders.set(['默认工作区'])
+      folder.set('默认工作区')
+      groups.set(new Map())
+      archived.set(new Set())
+      opened.set(new Map())
+      visibility.set('active')
       drafts.clear()
       hasDrafts.set(false)
       versions.clear()
@@ -499,7 +574,8 @@ export function workspace(persistent = true, profile: 'lab' | 'desktop' = 'deskt
         ch.close()
       })
   }
-  async function start(fixedPort?: number, initial?: string) {
+  async function start(fixedPort?: number, initial?: string, welcome = !fixedPort) {
+    offerWelcome = welcome && !initial
     let startPort = 5180
     if (!fixedPort) {
       try {
@@ -618,7 +694,10 @@ export function workspace(persistent = true, profile: 'lab' | 'desktop' = 'deskt
           if (!next || channel !== ch || epoch !== at || version !== editorVersion) return
           entries.set(next.entries)
         }
-        drafts.delete('')
+        const created = sid
+        groups.update(map => new Map(map).set(created, folder()))
+        drafts.delete(draftKey(''))
+        versions.delete(draftKey(''))
         drafts.set(sid, content)
         versions.set(sid, version)
         select(sid)
@@ -730,7 +809,17 @@ export function workspace(persistent = true, profile: 'lab' | 'desktop' = 'deskt
     messages,
     title,
     filtered,
+    folders,
+    folder,
+    groups,
+    archived,
+    visibility,
+    grouping,
+    switchFolder,
+    addFolder,
+    toggleArchive,
     panel,
+    finishWelcome,
     tab,
     right,
     full,

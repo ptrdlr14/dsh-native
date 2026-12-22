@@ -10,6 +10,20 @@ Use a Git checkout of the Fork with its prerequisites built. Make nsh 0.10.1 ava
 
 Open More → Settings → Connection to change the local port. The first launch prefers an existing Studio credential on 5198 and otherwise tries 5180. With a current Host, add a provider in Settings → Models using the URL it supplies. The Host reads MAGPIE_API_KEY. Do not put a credential in an input or URL. The local settings page stores display preferences and the port. Unsent drafts stay in process memory.
 
+On first connection to a configurable host without models, choose Add model or defer setup. Dismissing the prompt saves a local preference. The sidebar supports session groups, grouping views, archiving and filters. Groups, archive flags and per-group new chat drafts live in the current window and reset on a host port change. A group grants no file access.
+
+## Download and update
+
+The [Cordis Desktop build](../../.github/workflows/nsh-macos.yml) targets Apple Silicon Macs running macOS 14 or later. The ZIP contains just the NSH client, signed ad hoc without Apple notarization. macOS may block downloaded apps. Use only builds you trust. Start the DSH Native host separately.
+
+From the repository root with an authenticated GitHub CLI, run `pnpm run update:nsh --ci --check` to download the latest successful development build from `ptrdlr14/dsh-native`, verify its SHA-256, signature, version and architecture, and remove the temporary files. The checksum comes from the same channel and cannot independently identify the publisher. Quit Cordis Desktop and run `pnpm run update:nsh --ci` to install in `~/Applications/Cordis Desktop.app`. Run `pnpm run update:nsh` for the latest public stable version. The updater keeps the previous app in a hidden sibling directory and prints its path. The app does not check for updates automatically.
+
+## Build and release
+
+Run `pnpm run release:nsh` to produce a ZIP and checksum under `apps/nsh/dist/release/`. Optionally supply a version and positive build number, for example `pnpm run release:nsh 0.1.1 2`. The script stages build inputs in a temporary directory, runs type checks, component and offscreen AppKit tests, then verifies the extracted app before delivery.
+
+Pushing client or packaging changes to `native-dev` creates a workflow artifact retained for 14 days. To release, manually run Cordis Desktop for macOS from `native-dev` in GitHub Actions. The default `build` produces an artifact only. Choose `draft` to prepare a draft or `publish` to publish after upload. Both require an unused three-part version such as `0.1.1`, which maps to tag `nsh-v0.1.1`. Review and publish an existing draft from Releases instead of recreating it.
+
 ## Robot simulation
 
 Run `pnpm run robot:lab` to launch the [LeRobot.js simulation plugin](../native/examples/dsh-plugin-lerobot/README.md) and NSH workspace. Its sidebar item appears only when the Host publishes and grants simulation access. Type `/` and select the robot lab or paste `/robot`. If the simulator is unavailable the client shows the launch command. Start `/compose` layout planning in a paired semantic workspace.

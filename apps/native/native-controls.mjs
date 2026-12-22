@@ -1,7 +1,7 @@
 // Web-only focus, keyboard and placement behavior for the Native shell.
 // Actions still go through the mounted Cordis controls.
-const find = (variant) => document.querySelector('[data-style-variant="' + variant + '"]')
-const node = (id) => document.querySelector('[data-node-id="' + id + '"]')
+const find = variant => document.querySelector('[data-style-variant="' + variant + '"]')
+const node = id => document.querySelector('[data-node-id="' + id + '"]')
 const rail = document.getElementById('toggle-sidebar')
 const key = 'cordis.native.welcome.dismissed'
 let prompted = false,
@@ -38,7 +38,7 @@ function welcome() {
     },
     { once: true },
   )
-  dialog.onclick = (e) => {
+  dialog.onclick = e => {
     if (e.target === dialog) {
       const box = dialog.getBoundingClientRect()
       if (e.clientX > box.left && e.clientX < box.right && e.clientY > box.top && e.clientY < box.bottom)
@@ -77,7 +77,125 @@ function place() {
   menu.style.left = Math.max(10, Math.min(left, innerWidth - width - 10)) + 'px'
   menu.style.top = Math.max(10, Math.min(top, innerHeight - height - 10)) + 'px'
 }
+// A title reference inserts plain text from the current sidebar. Never read a thread's messages.
+let suggestions, slashEditor
+function dismissTitles() {
+  if (!suggestions) return
+  suggestions.field.removeAttribute('aria-controls')
+  suggestions.field.removeAttribute('aria-activedescendant')
+  suggestions.menu.remove()
+  suggestions = undefined
+}
+function showTitles(field) {
+  dismissTitles()
+  if (field.selectionStart !== field.value.length || field.selectionEnd !== field.selectionStart) return
+  const match = field.value.match(/(?:^|\s)@([^\s@]{0,60})$/u)
+  if (!match || find('composerDismiss') || find('dialogLayer')) return
+  const query = match[1].toLowerCase()
+  const items = Array.from(document.querySelectorAll('[data-style-variant=history]'))
+    .filter(item => item.getAttribute('aria-label')?.toLowerCase().includes(query))
+    .slice(0, 8)
+  if (!items.length) return
+  const menu = document.createElement('div')
+  menu.className = 'nativeTitles'
+  menu.id = 'native-titles'
+  menu.setAttribute('role', 'listbox')
+  menu.setAttribute('aria-label', '会话标题')
+  const anchor = find('composer').getBoundingClientRect()
+  const above = anchor.top >= innerHeight - anchor.bottom
+  Object.assign(menu.style, {
+    width: anchor.width + 'px',
+    left: anchor.left + 'px',
+    maxHeight: Math.max(40, (above ? anchor.top : innerHeight - anchor.bottom) - 16) + 'px',
+    [above ? 'bottom' : 'top']: (above ? innerHeight - anchor.top : anchor.bottom) + 6 + 'px',
+  })
+  const original = field.value
+  const key = field.dataset.styleDraftkey
+  const choose = i => {
+    const item = items[i]
+    dismissTitles()
+    if (
+      !item.isConnected ||
+      !field.isConnected ||
+      field.dataset.styleDraftkey !== key ||
+      field.value !== original
+    )
+      return
+    field.setRangeText(
+      item.getAttribute('aria-label') + ' ',
+      original.length - match[1].length,
+      original.length,
+      'end',
+    )
+    field.focus({ preventScroll: true })
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  const options = items.map((item, i) => {
+    const option = document.createElement('button')
+    option.type = 'button'
+    option.id = 'native-title-' + i
+    option.tabIndex = -1
+    option.setAttribute('role', 'option')
+    option.textContent = item.getAttribute('aria-label')
+    option.onmousedown = e => e.preventDefault()
+    option.onclick = () => choose(i)
+    menu.append(option)
+    return option
+  })
+  document.body.append(menu)
+  field.setAttribute('aria-controls', menu.id)
+  let index = 0
+  const move = delta => {
+    index = (index + delta + options.length) % options.length
+    options.forEach((el, i) => el.setAttribute('aria-selected', String(i === index)))
+    field.setAttribute('aria-activedescendant', options[index].id)
+    options[index].scrollIntoView({ block: 'nearest' })
+  }
+  move(0)
+  suggestions = { menu, field, key, items, move, accept: () => choose(index) }
+}
+document.addEventListener('input', e => {
+  const field = e.target
+  if (field !== node('chat-input') || e.isComposing) return
+  if (field.value === '/' && !find('composerDismiss')) {
+    node('composer-add')?.click()
+    slashEditor = field
+  } else if (slashEditor === field) {
+    slashEditor = undefined
+    if (node('cmd-goal')) find('composerDismiss')?.click()
+  }
+  showTitles(field)
+})
+document.addEventListener(
+  'click',
+  e => {
+    if (!slashEditor) return
+    const field = slashEditor
+    slashEditor = undefined
+    if (
+      field.isConnected &&
+      field.value === '/' &&
+      e.target.closest('[data-style-variant=commandChoice]:not([aria-disabled=true])')
+    ) {
+      field.value = ''
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+  },
+  true,
+)
+document.addEventListener('focusout', e => {
+  if (suggestions && e.target === suggestions.field) dismissTitles()
+})
+window.addEventListener('resize', dismissTitles)
 function refresh() {
+  if (
+    suggestions &&
+    (!suggestions.field.isConnected ||
+      suggestions.key !== suggestions.field.dataset.styleDraftkey ||
+      suggestions.items.some(item => !item.isConnected) ||
+      find('dialogLayer'))
+  )
+    dismissTitles()
   if (!prompted && !find('dialogLayer') && find('hero') && find('model')?.textContent === '请选择模型')
     welcome()
   if (pendingModel && node('model-setup')) {
@@ -112,13 +230,25 @@ function refresh() {
 
 document.addEventListener(
   'keydown',
-  (e) => {
+  e => {
     if (e.isComposing) return
+    if (suggestions && e.target === suggestions.field) {
+      if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(e.key) && !e.shiftKey) {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        if (e.key === 'Escape') dismissTitles()
+        else if (e.key === 'Enter') suggestions.accept()
+        else suggestions.move(e.key === 'ArrowDown' ? 1 : -1)
+        return
+      }
+      if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Tab'].includes(e.key)) dismissTitles()
+    }
     if (document.querySelector('.nativeWelcome[open]')) {
       e.stopPropagation()
       return
     }
     if (e.key === 'Escape') {
+      slashEditor = undefined
       const close =
         find('composerDismiss') ?? (!activeDialog && !find('dismissPop') && node('search-close'))
       if (close) {
@@ -130,7 +260,7 @@ document.addEventListener(
     }
     if (activeDialog && e.key === 'Tab') {
       const items = [...activeDialog.querySelectorAll('input,button,[role=button]')].filter(
-        (el) => el.offsetWidth && !el.disabled && el.getAttribute('aria-disabled') !== 'true',
+        el => el.offsetWidth && !el.disabled && el.getAttribute('aria-disabled') !== 'true',
       )
       if (!items.length) return
       const at = items.indexOf(document.activeElement)
@@ -149,7 +279,7 @@ document.addEventListener(
 )
 document.addEventListener(
   'pointerdown',
-  (e) => {
+  e => {
     const btn = e.target.closest('[aria-label="会话操作"]')
     if (btn)
       document.body.style.setProperty(

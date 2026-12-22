@@ -489,7 +489,7 @@ export function createWorkspaceView(
               ? '描述任务，生成待办清单'
               : harness
                 ? hero
-                  ? '描述你想要构建的内容, / 调用指令, @ 文件或对话'
+                  ? '描述你想要构建的内容，/ 调用指令，@ 引用对话'
                   : '发消息或创建任务, / 调用指令'
                 : '发消息或创建任务，输入 /todo 生成清单',
             disabled: busy,

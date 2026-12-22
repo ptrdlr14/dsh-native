@@ -205,6 +205,7 @@ type Kind =
   | 'primary'
   | 'tab'
   | 'option'
+  | 'outline'
   | 'link'
   | 'tile'
   | 'frame'
@@ -251,11 +252,13 @@ function control(kind: Kind, selected?: boolean): ViewStyle {
     }
     case 'pill':
       return { ...base, height: 28, borderRadius: 8, gap: 4 }
+    case 'outline':
+      return { ...base, paddingHorizontal: 14, justifyContent: 'center', borderWidth: 0.5, borderColor: token('input') }
     case 'primary':
     case 'option':
       return {
         ...base,
-        height: 34,
+        height: kind === 'primary' ? 36 : 34,
         paddingHorizontal: 14,
         justifyContent: 'center',
         backgroundColor: kind === 'primary' ? token('foreground') : token('secondary'),
@@ -409,6 +412,7 @@ export function BubbleText(p: { value: string; size: number; markdown: boolean }
 }
 export function Sheet(p: {
   open: boolean
+  compact?: boolean
   title: string
   close: () => void
   width: number
@@ -429,14 +433,14 @@ export function Sheet(p: {
       class="m-auto"
       style={{
         backgroundColor: token('layer'),
-        borderRadius: 28,
+        borderRadius: p.compact ? 22 : 28,
         width: p.width,
         height: p.height,
-        padding: 14,
+        padding: p.compact ? 24 : 14,
         boxShadow: '0 6px 28px ' + token('shadowink'),
       }}
     >
-      <View class="flex-row items-center justify-between pl-2 h-10 mb-1">
+      <View class={p.compact ? 'flex-row items-center justify-between h-7 mb-3' : 'flex-row items-center justify-between pl-2 h-10 mb-1'}>
         <Label text={p.title} weight={600} size={16} />
         <Action
           kind="icon"
@@ -455,7 +459,7 @@ export function Sheet(p: {
 export function Commands(p: {
   id: string
   label: string
-  icon: Glyph
+  icon?: Glyph
   text?: string
   kind?: Kind
   items: Item[]
@@ -479,7 +483,7 @@ export function Commands(p: {
           activeStyle={{ opacity: 0.65 }}
           class="focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <Icon name={p.icon} tone={p.tone} size={p.size} />
+          <If when={p.icon}>{name => <Icon name={name()} tone={p.tone} size={p.size} />}</If>
           <If when={p.text}>
             {t => <Label text={t()} tone={p.tone} size={p.kind === 'pill' ? 13 : 14} />}
           </If>

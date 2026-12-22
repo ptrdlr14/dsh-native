@@ -6,6 +6,7 @@ if command -v mise >/dev/null && home="$(mise where github:longbridge/nsh@0.10.1
   export PATH="$home/bin:$PATH"
 fi
 nsh --version
+if [[ "$1" == release ]]; then shift; exec bash package-macos.sh "$@"; fi
 # QuickJS and isolated app builds need a local copy of the portable, dependency-free module.
 cp ../../packages/interaction/semantic-actions/src/read-values.ts src/read-values.ts
 case "$1" in

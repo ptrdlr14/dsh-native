@@ -507,6 +507,48 @@ export function Directory(p: { s: Store }) {
     </View>
   )
 }
+function WorkspacePicker(p: { s: Store }) {
+  const s = p.s
+  const name = signal('')
+  return (
+    <View class="gap-3">
+      <View class="flex-row gap-2 items-center">
+        <View class="flex-1">
+          <Field
+            id="folder-name"
+            label="工作区名称"
+            placeholder="工作区名称"
+            value={name()}
+            onChange={v => name.set(v)}
+            onSubmit={() => s.addFolder(name())}
+          />
+        </View>
+        <Action
+          id="folder-add"
+          kind="primary"
+          label="添加工作区"
+          text="添加"
+          disabled={!name().trim() || name().trim().length > 60 || s.folders().includes(name().trim())}
+          onPress={() => s.addFolder(name())}
+        />
+      </View>
+      <Label text="会话分组仅在当前窗口内生效，不授予文件访问权限。" tone="muted-foreground" wrap />
+      <Each of={s.folders()} key="index">
+        {item => (
+          <Action
+            kind="row"
+            label={item()}
+            text={item()}
+            selected={s.folder() === item()}
+            icon="folderOpen"
+            onPress={() => s.switchFolder(item())}
+          />
+        )}
+      </Each>
+      <Action label="连接设置" text="连接设置" kind="option" onPress={() => s.settings('连接')} />
+    </View>
+  )
+}
 function Presets(p: { s: Store }) {
   const s = p.s
   return (
@@ -595,6 +637,7 @@ export function PalettePanel(p: { s: Store }) {
 }
 const titles: Record<Panel, string> = {
   '': '',
+  welcome: '开始使用',
   settings: '设置',
   workspaces: '工作区',
   presets: '选择模式',
@@ -608,19 +651,42 @@ const titles: Record<Panel, string> = {
 }
 export function Panels(p: { s: Store }) {
   const s = p.s
+  const welcome = () => s.panel() === 'welcome'
   const settings = () => s.panel() === 'settings'
   const large = () => settings() || s.panel() === 'plugins'
   return (
     <Sheet
       open={!!s.panel() && s.panel() !== 'commands' && s.panel() !== 'mentions'}
       title={titles[s.panel()]}
+      compact={welcome()}
       close={() => {
+        if (welcome()) return s.finishWelcome()
         s.panel.set('')
         s.notice.set('')
       }}
-      width={Math.min(large() ? 800 : 500, windowSize().width - 60)}
-      height={Math.min(large() ? 800 : 345, windowSize().height - 72)}
+      width={Math.min(welcome() ? 380 : large() ? 800 : 500, windowSize().width - 60)}
+      height={Math.min(welcome() ? 188 : large() ? 800 : 345, windowSize().height - 72)}
     >
+      <If when={welcome()}>
+        <Label text="添加自定义模型提供商，即可开始使用。你的项目和文件保存在本地。" wrap />
+        <Space />
+        <View class="flex-row justify-end gap-2">
+          <Action
+            id="welcome-later"
+            label="稍后设置"
+            text="稍后设置"
+            kind="outline"
+            onPress={() => s.finishWelcome()}
+          />
+          <Action
+            id="welcome-add"
+            label="添加模型"
+            text="添加模型"
+            kind="primary"
+            onPress={() => s.finishWelcome(true)}
+          />
+        </View>
+      </If>
       <If when={settings()}>
         <View class="flex-row flex-1 gap-5">
           <View class="w-[164px] gap-1">
@@ -660,7 +726,7 @@ export function Panels(p: { s: Store }) {
           </View>
         </View>
       </If>
-      <If when={!settings()}>
+      <If when={!settings() && !welcome()}>
         <View class="flex-1 px-3 pt-2 gap-3">
           <If when={s.panel() === 'plugins'}>
             <Plugins s={s} />
@@ -691,29 +757,7 @@ export function Panels(p: { s: Store }) {
             />
           </If>
           <If when={s.panel() === 'workspaces'}>
-            <Action
-              kind="row"
-              label="默认工作区"
-              text="默认工作区"
-              selected
-              icon="folderOpen"
-              onPress={() => {
-                s.panel.set('')
-              }}
-            />
-            <Label
-              text="当前连接使用宿主的默认工作区。切换本机实例可前往连接设置。"
-              wrap
-              tone="muted-foreground"
-            />
-            <Action
-              label="连接设置"
-              text="连接设置"
-              kind="option"
-              onPress={() => {
-                s.settings('连接')
-              }}
-            />
+            <WorkspacePicker s={s} />
           </If>
           <If when={s.panel() === 'automation'}>
             <Label text="当前宿主尚未开放自动化任务。" wrap />

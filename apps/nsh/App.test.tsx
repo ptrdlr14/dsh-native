@@ -51,6 +51,33 @@ test('Settings, appearance and menus', async () => {
   await app.waitFor('新会话 · ⌘ N')
   await app.press('id:dismiss')
 })
+test('Local workspace groups and archive filters', async () => {
+  const app = await open('./Preview.tsx', { width: 1024, height: 720 })
+  await app.type('id:message', '默认草稿')
+  await app.press('id:folders')
+  await app.type('id:folder-name', '物流')
+  await app.press('id:folder-add')
+  await app.waitFor('物流')
+  await app.waitUntil(() => app.value('id:message') === '')
+  await app.type('id:message', '物流草稿')
+  await app.press('id:workspace')
+  await app.waitUntil(() => app.value('id:message') === '默认草稿')
+  await app.press('label:展开物流')
+  await app.waitUntil(() => app.value('id:message') === '物流草稿')
+  await app.press('id:filters')
+  await app.press('单列表')
+  await app.waitUntil(() => !app.shows('id:workspace'))
+  await app.press('id:filters')
+  await app.press('按工作区树')
+  await app.waitFor('id:workspace')
+  await app.press('id:filters')
+  await app.press('仅显示已归档')
+  await app.waitFor('还没有已归档的会话')
+  await app.press('id:filters')
+  await app.press('隐藏已归档')
+  await app.waitFor('id:blank')
+})
+
 test('Local commands and presentation presets', async () => {
   const app = await open('./Preview.tsx', { width: 1100, height: 720 })
   await app.type('id:message', '/')
@@ -90,6 +117,11 @@ test('Capability boundaries', async () => {
   await app.press('id:jobs-new')
   for (const id of ['folders', 'permission', 'model-picker']) {
     await app.press('id:' + id)
+    if (id === 'model-picker') {
+      await app.waitFor('暂无可用模型')
+      await app.press('模型设置')
+      await app.waitFor('尚未配置模型')
+    }
     await app.press('id:dismiss')
   }
   await app.press('id:add')

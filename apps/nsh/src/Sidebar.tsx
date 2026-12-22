@@ -1,9 +1,31 @@
-import { View, List } from 'nsh'
+import { View, List, computed } from 'nsh'
 import { Action, Label, Space, Icon, Commands, Field } from './ui'
 import type { Store } from './store'
 
 export function Sidebar(p: { s: Store }) {
   const s = p.s
+  type Row = { id: string; folder?: string; session?: ReturnType<typeof s.filtered>[number] }
+  const opened = (name: string) =>
+    !name || !!s.query() || s.grouping() === 'tree' || (s.folder() === name && s.expanded())
+  const rows = computed(() => {
+    const flat = s.grouping() === 'flat'
+    const byFolder = new Map<string, Row[]>()
+    for (const item of s.filtered()) {
+      const name = flat ? '' : (s.groups().get(item.sessionId) ?? '默认工作区')
+      const list = byFolder.get(name) ?? []
+      list.push({ id: 'thread:' + item.sessionId, session: item })
+      byFolder.set(name, list)
+    }
+    const result: Row[] = []
+    for (const name of flat ? [''] : s.folders()) {
+      if (name) result.push({ id: 'folder:' + name, folder: name })
+      if (!opened(name)) continue
+      if ((flat || s.folder() === name) && !s.selected() && !s.query() && s.visibility() !== 'archived')
+        result.push({ id: 'new' })
+      result.push(...(byFolder.get(name) ?? []))
+    }
+    return result
+  })
   const search = () => {
     s.show('chat')
     s.searching.set(!s.searching())
@@ -119,12 +141,18 @@ export function Sidebar(p: { s: Store }) {
         />
         <Commands
           id="filters"
-          label="会话排序"
+          label="视图选项"
           icon="filters"
           size={15}
           tone="muted-foreground"
           kind="icon"
           items={[
+            {
+              text: '按工作区',
+              onPress: () => s.grouping.set('workspace'),
+            },
+            { text: '按工作区树', onPress: () => s.grouping.set('tree') },
+            { text: '单列表', onPress: () => s.grouping.set('flat') },
             {
               text: '最近更新',
               icon: 'clock',
@@ -139,6 +167,9 @@ export function Sidebar(p: { s: Store }) {
                 s.recent.set(false)
               },
             },
+            { text: '隐藏已归档', onPress: () => s.visibility.set('active') },
+            { text: '全部对话（显示已归档）', onPress: () => s.visibility.set('all') },
+            { text: '仅显示已归档', onPress: () => s.visibility.set('archived') },
           ]}
         />
         <Action
@@ -170,54 +201,75 @@ export function Sidebar(p: { s: Store }) {
           <Action id="end-search" icon="close" kind="icon" label="结束搜索" onPress={search} />
         </View>
       </If>
-      <Action
-        id="workspace"
-        label={s.expanded() ? '折叠默认工作区' : '展开默认工作区'}
-        onPress={() => {
-          s.expanded.set(!s.expanded())
-        }}
-      >
-        <Icon name={s.expanded() ? 'folderOpen' : 'directory'} tone="folder" />
-        <Label text="默认工作区" />
-      </Action>
-      <If when={s.expanded()} else={<Space />}>
-        <If when={!s.selected() && !s.query()}>
-          <Action
-            id="blank"
-            kind="history"
-            text="新会话"
-            label="空白会话"
-            selected={s.page() === 'chat'}
-            onPress={() => {
-              s.select('')
-            }}
-          />
-        </If>
-        <If when={s.query() && !s.filtered().length}>
-          <View class="px-7 py-2">
-            <Label text="未找到相关会话" tone="faint" size={13} />
-          </View>
-        </If>
-        <List class="flex-1" each={s.filtered()} estimatedItemSize={34} keyExtractor={t => t.sessionId}>
-          {t => (
-            <View class="mb-[2px]">
-              <Action
-                kind="history"
-                label={t().title}
-                text={t().title}
-                selected={s.page() === 'chat' && s.selected() === t().sessionId}
-                onPress={() => {
-                  s.select(t().sessionId)
-                }}
-              >
-                <If when={t().running}>
-                  <View class="size-1.5 rounded-full bg-primary" />
-                </If>
-              </Action>
-            </View>
-          )}
-        </List>
+      <If when={(!!s.query() || s.visibility() === 'archived') && !s.filtered().length}>
+        <View class="px-7 py-2">
+          <Label text={s.query() ? '未找到相关会话' : '还没有已归档的会话'} tone="faint" size={13} />
+        </View>
       </If>
+      <List class="flex-1" each={rows()} estimatedItemSize={34} keyExtractor={row => row.id}>
+        {row => (
+          <View>
+            <If when={row().folder}>
+              {name => (
+                <Action
+                  id={name() === '默认工作区' ? 'workspace' : undefined}
+                  label={(opened(name()) ? '折叠' : '展开') + name()}
+                  onPress={() => {
+                    if (s.folder() === name() && s.grouping() === 'workspace')
+                      s.expanded.set(!s.expanded())
+                    else s.switchFolder(name())
+                  }}
+                >
+                  <Icon name={opened(name()) ? 'folderOpen' : 'directory'} tone="folder" />
+                  <Label text={name()} />
+                </Action>
+              )}
+            </If>
+            <If when={row().id === 'new'}>
+              <Action
+                id="blank"
+                kind="history"
+                text="新会话"
+                label="空白会话"
+                selected={s.page() === 'chat'}
+                onPress={() => s.select('')}
+              />
+            </If>
+            <If when={row().session}>
+              {t => (
+                <View class="flex-row items-center mb-[2px]">
+                  <View class="flex-1">
+                    <Action
+                      kind="history"
+                      label={t().title}
+                      text={t().title}
+                      selected={s.page() === 'chat' && s.selected() === t().sessionId}
+                      onPress={() => s.select(t().sessionId)}
+                    >
+                      <If when={t().running}>
+                        <View class="size-1.5 rounded-full bg-primary" />
+                      </If>
+                    </Action>
+                  </View>
+                  <Commands
+                    id={'thread-' + t().sessionId}
+                    label={'会话选项 · ' + t().title}
+                    icon="dots"
+                    kind="icon"
+                    tone="faint"
+                    items={[
+                      {
+                        text: s.archived().has(t().sessionId) ? '取消归档' : '归档会话',
+                        onPress: () => s.toggleArchive(t().sessionId),
+                      },
+                    ]}
+                  />
+                </View>
+              )}
+            </If>
+          </View>
+        )}
+      </List>
       <View class="flex-row items-center">
         <View class="flex-1">
           <Commands

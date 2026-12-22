@@ -4,7 +4,8 @@ import { installInspector } from './inspector'
 
 import { renderContent } from './content'
 const m = createWebDomMounter(document, renderContent)
-const editor = () => m.root.querySelector<HTMLInputElement | HTMLTextAreaElement>('textarea,input')
+// Search and settings can mount their own inputs before the composer.
+const editor = () => m.root.querySelector<HTMLTextAreaElement>('textarea[data-node-id="chat-input"]')
 const drafts = new Map<string, string>()
 function resizeEditor() {
   const field = editor()

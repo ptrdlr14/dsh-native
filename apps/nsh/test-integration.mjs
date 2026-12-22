@@ -77,7 +77,7 @@ try {
     `import {mount} from "nsh"
 import {Window} from "nsh/desktop"
 import {Shell} from "./src/Shell"
-mount(()=><Window id="main" title="NSH Test" defaultSize={{width:1280,height:874}}><Shell port={${port}}/></Window>)`,
+mount(()=><Window id="main" title="NSH Test" defaultSize={{width:1280,height:874}}><Shell port={${port}} welcome/></Window>)`,
     { flag: 'wx' },
   )
   const out = process.env.NSH_EVIDENCE ? resolve(process.env.NSH_EVIDENCE) : undefined
@@ -92,8 +92,16 @@ mount(()=><Window id="main" title="NSH Test" defaultSize={{width:1280,height:874
  const capture=async name=>{const folder=${JSON.stringify(out)};if(folder){await app.wait(300);await app.screenshot(folder+"/assets-"+name+".png")}}
  await app.setColorScheme("light")
  await app.waitUntil(()=>!app.shows("id:offline"))
+ await app.waitFor("id:welcome-add")
+ await capture("welcome")
+ await click("welcome-add")
+ await app.waitFor("id:provider-add")
+ await click("dismiss")
+ await app.waitUntil(()=>!app.shows("id:dismiss"))
  await capture("connected")
  await click("model-picker")
+ await app.waitFor("暂无可用模型")
+ await app.press("模型设置")
  await app.waitFor("id:provider-add")
  await click("provider-add")
  await capture("provider")
@@ -114,6 +122,10 @@ mount(()=><Window id="main" title="NSH Test" defaultSize={{width:1280,height:874
  await app.waitFor("创建或编辑组合请在配对的 /semantic/workspace/ 中使用 /compose。输入已保留。")
  if(app.value("id:message")!=="/compose 创建工作台")throw Error("lost command draft")
  await app.clear("id:message")
+ await click("folders")
+ await app.type("id:folder-name","物流")
+ await click("folder-add")
+ await app.waitFor("物流")
  await app.type("id:message","你好，检查本地连接")
  await click("send")
  await app.waitUntil(()=>app.texts().some(t=>t.includes("连接成功")))
@@ -137,6 +149,17 @@ mount(()=><Window id="main" title="NSH Test" defaultSize={{width:1280,height:874
  await app.wait(210)
  await click("stop")
  await app.waitUntil(()=>app.texts().some(t=>t.includes("已停止")))
+ await app.press("label:会话选项 · 你好，检查本地连接")
+ await app.press("归档会话")
+ await app.waitUntil(()=>!app.shows("label:会话选项 · 你好，检查本地连接"))
+ await click("filters")
+ await app.press("仅显示已归档")
+ await app.waitFor("label:会话选项 · 你好，检查本地连接")
+ await app.press("label:会话选项 · 你好，检查本地连接")
+ await app.press("取消归档")
+ await app.waitFor("还没有已归档的会话")
+ await click("filters")
+ await app.press("隐藏已归档")
  await click("new")
  await app.type("id:message","新会话的未发送内容")
  await app.press("label:你好，检查本地连接")

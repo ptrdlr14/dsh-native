@@ -245,6 +245,8 @@
     "test:robot": "node --test apps/native/examples/dsh-plugin-lerobot/simulation.test.mjs && node --import tsx/esm apps/native/test-robot.mjs",
     "native:nsh": "bash apps/nsh/tool.sh run",
     "build:nsh": "bash apps/nsh/tool.sh package",
+    "release:nsh": "bash apps/nsh/tool.sh release",
+    "update:nsh": "bash apps/nsh/update-macos.sh",
     "test:nsh": "bash apps/nsh/tool.sh test",
     "test:nsh:macos": "bash apps/nsh/tool.sh macos",
     "test:stability": "node --import tsx/esm apps/native/test-stability.mjs",
