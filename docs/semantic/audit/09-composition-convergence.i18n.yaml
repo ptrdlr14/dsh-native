@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 09-composition-convergence.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/semantic/audit/09-composition-convergence.md
+/09-what-the-three-composition-paths-can-share:
+  en: eea9e6a7af1058c2
+  zh: 5d3775a64a59aecc
+/09-what-the-three-composition-paths-can-share/correctness-findings:
+  en: e1417fb6b84088ca
+  zh: 18f882b58e7745e4
+/09-what-the-three-composition-paths-can-share/reuse-and-responsibilities:
+  en: fa5b91dd87371bd1
+  zh: 5af515e20cdfa9e0
+/09-what-the-three-composition-paths-can-share/reviewing-deepseek-harness-against-the-tavern-paper:
+  en: 711a24b25f321cd2
+  zh: 5c1c7b48fc6f3419
+/09-what-the-three-composition-paths-can-share/decision-order:
+  en: 2e1a8f4d97ec3834
+  zh: 93887debdb535292

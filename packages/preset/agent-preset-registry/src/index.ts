@@ -60,6 +60,8 @@ export class AgentPresetRegistry extends TypertRemoteService {
   private selectableProjectionHandle!: ProjectionHandle<'unrecorded' | 'recorded' | 'started'>
   private readonly owner: Context
   private readonly definitions = new Map<string, Definition>()
+  private readonly rosterListeners = new Set<() => void>()
+  private readonly lifetime = new AbortController()
   private readonly generations = new Map<ScopeKey, Generation>()
   private readonly bindings = new WeakMap<ScopeKey, Binding>()
   private readonly switches = new Map<string, Promise<unknown>>()
@@ -71,6 +73,8 @@ export class AgentPresetRegistry extends TypertRemoteService {
 
   protected async [Service.init](): Promise<void> {
     const ctx = this.owner
+    ctx.effect(() => () => { this.lifetime.abort() })
+    ctx.on('loader/volatile-update', () => { this.rosterChanged() })
     this.agentPresetProjectionHandle = await ctx.sessionProjections.register(agentPresetProjectionDefinition)
     this.selectableProjectionHandle = await ctx.sessionProjections.register(agentPresetSelectableProjectionDefinition)
     ctx.inject(['settings'], (child) => { child.effect(() => child.settings.configure({ auto: false }, ctx.fiber)) })
@@ -131,6 +135,7 @@ export class AgentPresetRegistry extends TypertRemoteService {
       if (disposed) return
       disposed = true
       this.definitions.delete(definition.id)
+      this.rosterChanged()
       await record.ready
       if (record.generation !== undefined) {
         record.generation.retired = true
@@ -139,6 +144,7 @@ export class AgentPresetRegistry extends TypertRemoteService {
     }
     record.ready = this.activate(record)
     await record.ready
+    this.rosterChanged()
     return unregister
   }
 
@@ -233,10 +239,54 @@ export class AgentPresetRegistry extends TypertRemoteService {
   /** Read the selection roster.
    * @returns Current presets, each marked when it is the default.
    */
-  @Remote('list')
+  @Remote({
+    name: 'list',
+    semantic: {
+      title: 'Agent 预设列表',
+      implements: ['agent-preset.list.v1'],
+      resource: { kind: 'agent-preset.roster.v1', collection: 'presets', key: 'id', label: 'name', observe: 'watch' },
+      fields: { id: '预设 ID', name: '名称', description: '说明', isDefault: '默认预设', broken: '异常' },
+    },
+  })
   async remoteExportList(): Promise<AgentPresetRoster> {
     const defaultId = this.defaultId
     return { presets: (await this.list()).map(row => ({ ...row, isDefault: row.id === defaultId })) }
+  }
+
+  private rosterChanged(): void {
+    for (const listener of this.rosterListeners) listener()
+  }
+
+  /**
+   * Observe the current roster, then replacements on registration, withdrawal or default changes.
+   * A change while a diagnostic is pending invalidates that read before publication.
+   * @param signal - the observing caller's cancellation signal.
+   * @returns complete rosters. Consecutive changes may coalesce.
+   */
+  @Remote({ name: 'watch', mode: 'stream' })
+  async *watchRoster(signal: AbortSignal): AsyncIterable<AgentPresetRoster> {
+    const lifetime = AbortSignal.any([signal, this.lifetime.signal])
+    let dirty = true
+    let wake: (() => void) | undefined
+    const changed = (): void => { dirty = true; wake?.() }
+    const publishable = (): boolean => !dirty && !lifetime.aborted
+    this.rosterListeners.add(changed)
+    lifetime.addEventListener('abort', changed, { once: true })
+    try {
+      while (!lifetime.aborted) {
+        if (!dirty) {
+          await new Promise<void>((resolve) => { wake = resolve })
+          wake = undefined
+          continue
+        }
+        dirty = false
+        const snapshot = await this.remoteExportList()
+        if (publishable()) yield snapshot
+      }
+    } finally {
+      this.rosterListeners.delete(changed)
+      lifetime.removeEventListener('abort', changed)
+    }
   }
 
   /** Resolve an identity without starting an Agent.
@@ -257,7 +307,18 @@ export class AgentPresetRegistry extends TypertRemoteService {
    * @param agentPreset Preset identity.
    * @returns The declared composition beside its published metadata.
    */
-  @Remote('read')
+  @Remote({
+    name: 'read',
+    semantic: {
+      title: 'Agent 预设文档',
+      implements: ['agent-preset.read.v1'],
+      fields: { agentPreset: '预设 ID', name: '名称', description: '说明', content: '声明内容' },
+      selection: {
+        from: '@deepseek-ai/dsh-agent-preset-registry#agentPresets/list',
+        relation: 'detail', collection: 'presets', value: 'id', label: 'name', input: 'agentPreset',
+      },
+    },
+  })
   readDocument(agentPreset: string): Promise<AgentPresetDocument> {
     const record = this.definitions.get(agentPreset)
     if (record === undefined) {

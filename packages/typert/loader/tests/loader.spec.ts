@@ -618,6 +618,11 @@ describe('validateTypertManifest', () => {
     const descriptor = strictInvocation()
     const manifest = { ...base, invocations: [descriptor] }
     expect(validateTypertManifest('pkg', manifest)).toBe(manifest)
+    const annotated = { ...descriptor, semantic: { title: 'Read', implements: ['entry.read.v1'] } }
+    expect(validateTypertManifest('pkg', { ...base, invocations: [annotated] }).invocations).toEqual([annotated])
+    expect(() => validateTypertManifest('pkg', {
+      ...base, invocations: [{ ...descriptor, semantic: { title: 'Read', execute: () => true } }],
+    })).toThrow('invalid Remote semantic')
     const decoded = { ...descriptor, result: { ...descriptor.result, decode: (value: unknown) => value } }
     expect(validateTypertManifest('pkg', { ...base, invocations: [decoded] }).invocations).toEqual([decoded])
     expect(() => validateTypertManifest('pkg', {

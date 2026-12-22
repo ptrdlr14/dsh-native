@@ -126,7 +126,7 @@ export class RemoteAccessService extends TypertRemoteService {
   private readonly policies = new Map<string, PolicyEntry>()
   /** Policies whose failure was logged since the last `invalidate()`; their later failures stay silent. */
   private readonly reported = new Set<PolicyEntry>()
-  private readonly followers = new Set<AccessFollower>()
+  private readonly followers = new Set<Pick<AccessFollower, 'principal' | 'touch'>>()
   /** Aborted when this instance unloads; every open snapshot generation ends with it. */
   private readonly lifetime = new AbortController()
 
@@ -166,6 +166,26 @@ export class RemoteAccessService extends TypertRemoteService {
   }
 
   /**
+   * Recheck live Host bindings synchronously, even when opposing permission
+   * changes would coalesce into one unchanged snapshot on the wire.
+   * @param principal - the identity whose changes should trigger a check.
+   * @param listener - synchronous invalidation callback, owned by the consumer.
+   * @returns disposer removing only this listener.
+   */
+  onInvalidate(principal: Principal, listener: () => void): () => Promise<void> {
+    const follower = {
+      principal,
+      touch: () => {
+        try { listener() } catch (error) { this.ctx.logger.warn('access invalidation listener failed', error) }
+      },
+    }
+    return this.ctx.effect(() => {
+      this.followers.add(follower)
+      return () => { this.followers.delete(follower) }
+    })
+  }
+
+  /**
    * Report that the bindings or condition answers for `principal` may have
    * changed. Business packages call this on every grant, revocation, mode
    * change, and expiry; open snapshots re-push, and the next failure of each
@@ -175,7 +195,7 @@ export class RemoteAccessService extends TypertRemoteService {
   invalidate(principal?: Principal): void {
     this.reported.clear()
     const key = principal === undefined ? undefined : canonicalJson(principal)
-    for (const follower of this.followers) {
+    for (const follower of [...this.followers]) {
       if (key === undefined || canonicalJson(follower.principal) === key) follower.touch()
     }
   }

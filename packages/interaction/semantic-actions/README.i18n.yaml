@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/interaction/semantic-actions/README.md
+/:
+  en: 5a7f1adb13a24dc4
+  zh: 33971f8d631d87bf
+/deepseek-ai-dsh-semantic-actions:
+  en: 39b3605d5a5cb034
+  zh: ae6e302745e89011
+/deepseek-ai-dsh-semantic-actions/summary:
+  en: c0f773f025350ed9
+  zh: 49cdca1276ca38fe
+/deepseek-ai-dsh-semantic-actions/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 5f159937b427dace
+/deepseek-ai-dsh-semantic-actions/use-this-package:
+  en: ed3783eecac53a17
+  zh: c1721f135ff38eca
+/deepseek-ai-dsh-semantic-actions/understand-the-implementation:
+  en: 2231e568633dcc03
+  zh: 3dc3eb5c74c0d9c5
+/deepseek-ai-dsh-semantic-actions/further-exploration:
+  en: 98517b758b1647a8
+  zh: f91008107dd7ff74
+/deepseek-ai-dsh-semantic-actions/model-experience:
+  en: 273b75c5c257c9f5
+  zh: a83caa2d776365b0
+/deepseek-ai-dsh-semantic-actions/model-experience/kv-cache-effect:
+  en: 60835eca1cee4e0e
+  zh: 31bf067488edb4d6
+/deepseek-ai-dsh-semantic-actions/known-limitations-and-deferred-work:
+  en: 15cc91729970ab33
+  zh: cbc48d1242e07cca
+/deepseek-ai-dsh-semantic-actions/known-limitations-and-deferred-work/dev-note:
+  en: b610a1d5a580878e
+  zh: 4849d544f6a5d9d0

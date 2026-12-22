@@ -140,6 +140,40 @@ declare module '@fixture/remote/types' {
     expect(() => output.parse({ ref: 'created', extension: 1 })).toThrow()
   })
 
+  it('projects literal semantic data to both faces, keeping aliases and wire parameters intact', async () => {
+    const root = fixture()
+    const semantic = {
+      title: 'Create', implements: ['goal.create.v1'], fields: { request: 'Goal' },
+      selection: { from: 'pkg#agents/list', collection: 'entries', value: 'id', label: 'name', input: 'agentId' },
+    }
+    editFile(root, 'packages/remote/src/index.ts', source => source
+      .replace('  @Remote\n', `  @Remote({ name: 'add', semantic: ${JSON.stringify(semantic)} })\n`)
+      .replace("@RemoteScope('agent')", "@RemoteScope('agent', { semantic: { title: 'Rename' } })"))
+    const [artifact] = new WorkspaceTypertGenerator(root).generate()
+    if (!artifact?.remote) throw new Error('missing Remote artifact')
+    const host = await executableRemoteModule<{ TYPERT: { invocations: RuntimeDescriptor[] } }>(artifact.js)
+    const remote = await executable(artifact.remote.js)
+    for (const descriptors of [host.TYPERT.invocations, remote.TYPERT_REMOTE.descriptors]) {
+      expect(descriptors[0]).toMatchObject({ method: 'add', implementation: 'create', semantic })
+      expect(descriptors[1]).toMatchObject({ semantic: { title: 'Rename' }, invocation: { kind: 'context' } })
+      expect(descriptors[2]).not.toHaveProperty('semantic')
+    }
+    expect(remote.TYPERT_REMOTE.methods['goals/add']?.input({ strict: true }).jsonSchema?.required).toEqual(['agentId', 'request'])
+  })
+
+  it.each([
+    ["{ title: String('computed') }", 'requires literal data'],
+    ["{ resource: { kind: 'fixture.v1', collection: '', key: 'id', label: 'name', observe: 'watch' } }", 'parameterless direct unary'],
+    ["{ title: 'A', title: 'B' }", 'TS1117'],
+    ["{ implements: ['x', 'x'] }", 'semantic.implements'],
+    ["{ authority: 'owner' }", 'semantic.options'],
+    ["{ selection: { from: 'p#agents/list', collection: '', label: 'name', value: 'id', input: 'agent' } }", 'selection.input'],
+  ])('rejects invalid semantic annotations before emission: %s', (literal, failure) => {
+    const root = fixture()
+    editFile(root, 'packages/remote/src/index.ts', source => source.replace('  @Remote\n', `  @Remote({ semantic: ${literal} })\n`))
+    expect(() => new WorkspaceTypertGenerator(root).generate()).toThrow(failure)
+  })
+
   it('shares direct descriptors and codec documentation in ordinary Host and Remote artifacts', async () => {
     const [artifact] = new WorkspaceTypertGenerator(fixture()).generate()
     if (artifact?.remote === undefined) throw new Error('missing Remote artifact')

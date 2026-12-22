@@ -1,0 +1,10 @@
+# Bilingual-pair consistency record for 02-cordis-tavern.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/semantic/audit/02-cordis-tavern.md
+/02-ownership-and-composition-laws:
+  en: e2a713b26842761a
+  zh: 600b59fda13623e1
+/02-ownership-and-composition-laws/is-this-a-second-runtime:
+  en: 3e8c1506fff0832f
+  zh: e75c8a6b870048f5

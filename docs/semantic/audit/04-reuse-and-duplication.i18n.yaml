@@ -1,0 +1,10 @@
+# Bilingual-pair consistency record for 04-reuse-and-duplication.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/semantic/audit/04-reuse-and-duplication.md
+/04-reuse-decisions:
+  en: da345eb32c905f2b
+  zh: 0bfae617116bc489
+/04-reuse-decisions/transport-decision:
+  en: e43265bec978e73a
+  zh: e88d03e19f2413f7

@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 06-safety-and-lifecycle.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/semantic/audit/06-safety-and-lifecycle.md
+/06-failure-modes-and-cost:
+  en: fddb6d95ac616f30
+  zh: 9dfd8370bbe0bde1
+/06-failure-modes-and-cost/f6-revocation-does-not-imply-rollback:
+  en: cf8fe4a6462ff4d6
+  zh: 87fee8b1eedc54aa
+/06-failure-modes-and-cost/f7-repeated-snapshot-work:
+  en: 02f52624f9a861b2
+  zh: 32c9a3235b2a9df4
+/06-failure-modes-and-cost/f10-a-transient-read-failure-leaves-the-board-unavailable:
+  en: d797e705c0bd5b2a
+  zh: 98436eb31ac6d320
+/06-failure-modes-and-cost/regression-matrix:
+  en: abfdf8d7d4275261
+  zh: 9076b961348e036f

@@ -1,6 +1,22 @@
-# DeepSeek Harness
+# DSH Native
 
 [English](README.md) | 中文
+
+这是基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 独立开发的实验性 Fork，提供 [Web 工作台](apps/native/README.zh.md) 与 [NSH 原生 macOS 客户端](apps/nsh/README.zh.md)。同一宿主中的客户端共享一个 Cordis 根，各自管理布局与选择。项目适用于受信任的本机开发环境。
+
+## 体验组合
+
+准备 Node.js ^24.22.3 或 >=26.13.1 和 pnpm 11.28.5，在 Git 工作树根目录运行以下命令。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run build:artifacts
+pnpm run research:hybrid --studio
+```
+
+打开终端输出的 Studio 地址，按[组合示例](docs/semantic/migration/unified.zh.md)将商品选择与运费试算连接起来，无需模型密钥。在装有 NSH 0.10.1 的 macOS 上，可在另一个终端运行 `pnpm native:nsh` 并选择同一本机端口。常规宿主使用 `pnpm native` 启动。下文保留上游项目说明。
+
+## 上游项目
 
 DeepSeek Harness（`dsh`）是由 [DeepSeek AI](https://deepseek.com) 开发的开源 agent harness（智能体框架）。
 

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none'">
+<title>DSH Semantic · 架构审查</title>
+<style>
+*{box-sizing:border-box}body{--paper:#f5f5f5;--ink:#2d3142;--accent:#bf4520;--muted:#4f5d75;--line:#bfc0c0;background:var(--paper);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;margin:0}main{max-width:1240px;margin:auto;padding:26px 42px 40px}header,footer,nav,.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{border-bottom:1px solid var(--ink);padding-bottom:14px;font-size:14px}header span,.num{font-family:ui-monospace,monospace;letter-spacing:.08em}header span,.num,b{color:var(--accent)}nav{justify-content:flex-start;gap:28px;margin:19px 0}button{background:none;font:inherit;color:var(--muted);border:none;padding:4px 0 7px;cursor:pointer;border-bottom:2px solid transparent}button[aria-pressed=true]{color:var(--ink);font-weight:650;border-color:var(--accent)}button:hover{color:var(--accent)}h1{font:600 clamp(26px,3vw,42px)/1.32 "Songti SC","Noto Serif CJK SC",serif;margin:25px 0 6px}p{margin:0;color:var(--muted)}svg{width:100%;display:block;margin:20px auto 12px}.node{cursor:pointer}.node:hover rect,.node:focus-visible rect{stroke-width:3px;stroke:var(--accent)}.legend{font-size:13px;color:var(--muted)}article{margin:16px 0;padding:18px 0;display:grid;grid-template-columns:28% 1fr;gap:18px;border-block:1px solid var(--line)}h2{font-size:20px;margin:0}footer{font-size:13px;color:var(--muted)}a{color:var(--muted)}#compact{display:none}#compact button{border:1px solid var(--line);padding:10px 12px;display:block;width:100%;margin:6px 0;text-align:left;border-radius:6px}#compact button[aria-pressed=true]{border-color:var(--accent)}#compact small{color:var(--muted)}@media(max-width:760px){main{padding:18px}nav{display:grid;grid-template-columns:repeat(2,1fr);gap:5px 14px}button{font-size:14px;text-align:left}svg{display:none}#compact{display:block;margin:18px 0}article{grid-template-columns:1fr;gap:5px}.legend{gap:4px}header{font-size:12px}h1{margin-top:18px}}
+</style>
+<main>
+<header><strong>DSH Semantic　架构审查</strong><span>NATIVE-UI　/　工作稿</span></header>
+<nav aria-label="架构视图"></nav>
+<h1></h1><p id="summary"></p>
+<svg viewBox="0 0 1152 448" role="group" aria-label="可交互架构关系图"></svg>
+<div id="compact"></div>
+<div class="legend"><span>→　调用、依赖或迁移方向　　<b>●</b>　当前关注点</span><span>选择节点查看证据与限制</span></div>
+<article aria-live="polite"><h2></h2><p id="detail"></p></article>
+<footer><span id="source"></span><a href="../README.zh.md">返回审查报告 ↗</a></footer>
+</main>
+<script>
+const data=[["当前实现","业务根只有一个，展示装配仍依赖 Web","沿调用方向查看。上排是参考客户端的启动路径，下排是同一宿主中的语义装配。","apps/native/main.mjs · profile.mjs · semantic/index.mjs",[["01","pnpm native","main.mjs","启动脚本直接进入工作树。Vite 只在开发服务器路径中安装通道和默认展示贡献。"],["02","相邻 UI 仓库","bridge.mjs","9 处 source 调用涉及 7 个文件，Vite 还需要 web 目录。缺少相邻目录时导入失败。"],["03","业务根","createHarnessApp","外部 entry.ts 创建 Cordis Context，提供给 Profile、原生 UI 和 Semantic。"],["04","语义客户端","/semantic/v1","Node 读取器能消费 records.v1。浏览器工作台按本地支持的渲染器映射展示。"],["05","Web 开发服务器","configureServer","默认视图安装与通道启动在此发生。仅创建应用时有 0 个默认展示定义，安装后有 5 个。"],["06","语义插件","installSemantic","在已有根上挂载作用域索引、授权、会话、组合及审批。它并不创建第二套 Cordis 注册表。"]],[[0,1],[1,2],[2,5],[3,4],[4,5],[0,4]],1,"入口与依赖","同根语义装配"],["上游架构","上游提供了从配置到远程调用的路径","上排沿启动顺序读取。下排沿请求顺序读取。登记清单、挂载接收者、获得授权是三个条件。","docs/architecture.md · app-boot · gateway · remote-access",[["01","dsh CLI","Profile","官方支持的 Node 应用通过命名 Profile 启动。需要检查 Native 实验脚本与该约束的差异。"],["02","配置叠加","Bundle + Loader","按有序补丁选择插件。别名生效不保证 Typert Loader 能从包身份发现清单。"],["03","插件服务","Context + Fiber","boot 另建临时 diagnostics Context。官方浏览器也创建客户端 Context。不能直接把这条路径认作严格单根。"],["04","Web 客户端","Client Context","官方 Web 客户端自有运行时。独立语义客户端可以选择只实现协议。"],["05","Typert 网关","Gateway","调用前解析描述并校验输入。访问决策先于接收者上下文解析。"],["06","权限决策","RemoteAccess","按真实调用主体和资源判断，描述存在本身不产生授权。获准之后仍需可用接收者。"]],[[0,1],[1,2],[3,4],[4,5],[4,2]],4,"启动顺序","远程调用"],["候选架构","让宿主提供语义，让客户端选择呈现","这是一份待验证的工作提案。图中边表示依赖，协议切换与包名尚未决定。","候选方案 · 需通过 M1 至 M5",[["01","平台客户端","Web · Swift · Rust","本地管理焦点、选择、渲染与未提交输入。编辑时保留未识别的版本化引用。"],["02","消费契约","读 · 观察 · 调用","以独立客户端测试向量定义可移植边界。现有原生渲染指令仍是可选实现。"],["03","授权绑定","Semantic Service","保留面向主体的投影、绑定代次和撤回语义。复用 Cordis 作用域，分离任务策略。"],["04","Agent 与编辑器","提案与手工修改","两种输入进入同一份类型校验。Agent 另走原生审批流程。"],["05","组合与提交","验证 · 版本 · 回执","区分批准和最终结果。提供者在实际提交边界判断是否仍可执行。"],["06","DSH 领域服务","一个业务根","业务插件保留资源和写入所有权。适配器通过注入访问服务，不要求导入具体页面。"]],[[0,1],[1,2],[2,5],[3,4],[4,5],[4,2]],2,"消费路径","写入路径"],["迁移路径","先修契约，再切换装配和传输","按 M0 到 M5 的顺序验收，每一步都保留回退边界。点选节点查看退出条件。","迁移建议 · 目前仅完成 M0 审查",[["M0","冻结证据","当前阶段","核对未跟踪源码、相邻仓库、测试基线及失败样例。保留现有入口用于对照。"],["M1","统一判断","联动与写入","手工和 Agent 对同一错误关系给出一致结论。用可控提供者复测取消与提交。"],["M2","解除外部依赖","独立构建","独立检出能启动。相同授权下，无界面启动和 Web 启动得到相同的展示目录。"],["M5","独立消费","新领域与客户端","无 Native 内部导入的客户端可重连。非任务领域保留未知引用并通过同一兼容向量。"],["M4","验证协议","Typert 对照","双路比较读取和流。观察授权、终止、重连和旧引用。未通过时保留当前路径。"],["M3","具名 Profile","单根验收","累计观测启动与错误清理期间的根构造。约束不满足时保留实验入口。"]],[[0,1],[1,2],[2,5],[5,4],[4,3]],1,"现有实验范围","正式接入前验证"]]
+const q=s=>document.querySelector(s)
+let active=0
+function show(i,focus=data[i][6]){
+ active=i
+ const [name,title,summary,source,nodes,edges,emphasis,first,second]=data[i]
+ q('h1').textContent=title
+ q('#summary').textContent=summary
+ q('#source').textContent=source
+ q('h2').textContent=nodes[focus][0]+'　'+nodes[focus][1]
+ q('#detail').textContent=nodes[focus][3]
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ const xy=n=>[48+n%3*384,72+Math.floor(n/3)*240]
+ const zone=(id,y,t)=>'<g><rect data-role="bounds" data-scope-kind="zone" data-scope-id="'+id+'" x="4" y="'+y+'" width="1144" height="200" rx="12" fill="#2d3142" fill-opacity=".028" stroke="#c9cbd0"/><text x="28" y="'+(y+36)+'" fill="#4f5d75" font-size="17">'+t+'</text></g>'
+ function arrow([a,b]){
+   const [x,y]=xy(a),[u,v]=xy(b)
+   if(y===v)return 'M'+(x+(x<u?288:0))+' '+(y+52)+' H'+(u+(x<u?-6:294))
+   const dir=y<v?1:-1
+   const start=y+(dir===1?104:0),end=v+(dir===1?-6:110)
+   if(x===u)return 'M'+(x+144)+' '+start+' V'+end
+   const xx=x+218,uu=u+66
+   return 'M'+xx+' '+start+' V'+(224-12*dir)+' Q'+xx+' 224 '+(xx+12)+' 224 H'+(uu-12)+' Q'+uu+' 224 '+uu+' '+(224+12*dir)+' V'+end
+ }
+ const svg=q('svg')
+ svg.innerHTML='<defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#4f5d75"/></marker></defs>'+zone('a',4,first)+zone('b',244,second)+edges.map(e=>'<path d="'+arrow(e)+'" fill="none" stroke="#4f5d75" stroke-width="2" marker-end="url(#tip)"/>').join('')+nodes.map(([id,t,s],j)=>{
+ const [x,y]=xy(j),c=j===focus?'#bf4520':'#2d3142'
+ return '<g class="node" role="button" tabindex="0" aria-pressed="'+(j===focus)+'" aria-label="'+t+'" data-parent="'+(j<3?'a':'b')+'" transform="translate('+x+' '+y+')"><rect data-role="bounds" width="288" height="104" rx="8" fill="'+(j===focus?'#fff3eb':'#fff')+'" stroke="'+c+'" stroke-width="1.5"/><text x="18" y="37" font-size="16" fill="'+c+'" font-family="monospace">'+id+'</text><text x="58" y="39" fill="'+c+'" font-size="21" font-weight="600">'+t+'</text><text x="18" y="76" font-size="16" font-family="monospace" fill="#4f5d75">'+s+'</text></g>'
+ }).join('')
+ svg.querySelectorAll('.node').forEach((el,j)=>{
+  el.onclick=()=>show(i,j)
+  el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(i,j);q('svg').querySelectorAll('.node')[j].focus()}}
+ })
+ const compact=q('#compact')
+ compact.replaceChildren()
+ for(const j of i===3?[0,1,2,5,4,3]:[0,1,2,3,4,5]){
+  const b=document.createElement('button')
+  b.textContent=nodes[j][0]+'　'+nodes[j][1]
+  b.setAttribute('aria-pressed',String(focus===j))
+  const line=document.createElement('small')
+  const to=edges.filter(e=>e[0]===j).map(e=>nodes[e[1]][1])
+  line.textContent=to.length?' → '+to.join('、'):' · '+nodes[j][2]
+  b.append(line);b.onclick=()=>show(i,j);compact.append(b)
+ }
+}
+data.forEach(([label],i)=>{
+ const b=document.createElement('button')
+ b.textContent='0'+(i+1)+'　'+label
+ b.onclick=()=>{history.replaceState(null,'','#'+(i+1));show(i)}
+ q('nav').append(b)
+})
+show([1,2,3,4].includes(Number(location.hash.slice(1)))?Number(location.hash.slice(1))-1:0)
+</script></html>

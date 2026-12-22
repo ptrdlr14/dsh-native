@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self' ws://localhost:* ws://127.0.0.1:*; base-uri 'none'; form-action 'none'"
+  />
+  <title>DSH · 组合工作台</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --ink: #192840;
+      --muted: #61718b;
+      --line: #dce4ee;
+      --blue: #2857d7;
+      --tint: #edf3ff;
+      --green: #13896f;
+    }
+    body {
+      margin: 0;
+      font:
+        14px/1.5 -apple-system,
+        BlinkMacSystemFont,
+        'PingFang SC',
+        sans-serif;
+      background: #f4f7fb;
+      color: var(--ink);
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      color: inherit;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: white;
+      padding: 7px 12px;
+      max-width: 100%;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      background: var(--tint);
+      border-color: #b4c9ec;
+    }
+    button:disabled {
+      opacity: 0.48;
+      cursor: default;
+    }
+    button.primary {
+      background: var(--blue);
+      color: white;
+      border-color: var(--blue);
+    }
+    a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+    small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 27px;
+      letter-spacing: -0.6px;
+    }
+    h2 {
+      font-size: 17px;
+    }
+    h3 {
+      font-size: 14px;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid var(--line);
+    }
+    .wrap {
+      width: min(1180px, 92%);
+      margin: auto;
+    }
+    .row,
+    .toolbar,
+    .month,
+    header .wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header .wrap {
+      height: 60px;
+      gap: 16px;
+    }
+    .logo {
+      background: #192840;
+      border-radius: 9px;
+      width: 30px;
+      line-height: 30px;
+      text-align: center;
+      color: white;
+      font-size: 18px;
+    }
+    header small {
+      margin-left: auto;
+    }
+    .toolbar {
+      margin: 26px 0 20px;
+      flex-wrap: wrap;
+    }
+    .toolbar h1 {
+      margin-right: auto;
+    }
+    .toolbar select {
+      max-width: 240px;
+    }
+    #sources {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    #sources button {
+      border-radius: 20px;
+      font-size: 13px;
+    }
+    #sources button[aria-pressed='true'] {
+      background: var(--ink);
+      color: white;
+      border-color: var(--ink);
+    }
+    #sources small {
+      margin-left: auto;
+    }
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      padding-bottom: 50px;
+    }
+    .panel,
+    dialog,
+    #pair {
+      background: white;
+      border: 1px solid var(--line);
+      box-shadow: 0 3px 9px #132e5504;
+      border-radius: 16px;
+      padding: 20px 24px;
+      overflow-wrap: anywhere;
+    }
+    .panel:only-child,
+    #grid:not(:has(> [data-renderer='kanban.v1'])) > .panel:last-child:nth-child(odd),
+    [data-renderer='kanban.v1'] {
+      grid-column: 1/-1;
+    }
+    #grid:has(> [data-renderer='kanban.v1']:nth-child(2)) > .panel {
+      grid-column: 1/-1;
+    }
+    .panel > .row {
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .empty {
+      padding: 28px 0;
+      color: var(--muted);
+    }
+    .pending {
+      --dot: #92a2b9;
+    }
+    .in_progress {
+      --dot: #3771ef;
+    }
+    .completed {
+      --dot: var(--green);
+    }
+    .dot:before {
+      content: '';
+      display: inline-block;
+      height: 7px;
+      width: 7px;
+      border-radius: 50%;
+      background: var(--dot);
+      vertical-align: 2px;
+      margin-right: 6px;
+    }
+    .summary {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin: 38px 0 34px;
+    }
+    .ring {
+      position: relative;
+      isolation: isolate;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      width: 125px;
+      aspect-ratio: 1;
+      background: conic-gradient(var(--green) var(--percent), #eaf0f6 0);
+      font-size: 28px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .ring:before {
+      content: '';
+      position: absolute;
+      inset: 11px;
+      border-radius: 50%;
+      background: white;
+      z-index: -1;
+    }
+    .counts {
+      flex: 1;
+      display: flex;
+      justify-content: space-evenly;
+      gap: 10px;
+    }
+    .counts > div {
+      text-align: center;
+      min-width: 52px;
+    }
+    .counts strong {
+      display: block;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .measure {
+      display: grid;
+      grid-template-columns: minmax(100px, 1fr) 45% 38px;
+      gap: 12px;
+      align-items: center;
+      border-top: 1px solid #eff2f8;
+      padding: 12px 0;
+      font-size: 13px;
+    }
+    .measure small {
+      text-align: right;
+    }
+    progress {
+      width: 100%;
+      height: 7px;
+      border: 0;
+      accent-color: var(--blue);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    progress::-webkit-progress-bar {
+      background: #edf1f6;
+    }
+    progress::-webkit-progress-value {
+      background: #4475e4;
+      border-radius: 5px;
+    }
+    .month b {
+      font-weight: 600;
+    }
+    .month small {
+      margin-right: auto;
+    }
+    .month button {
+      padding: 2px 9px;
+      font-size: 13px;
+    }
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      text-align: center;
+      margin: 12px 0 6px;
+      row-gap: 2px;
+    }
+    .days button {
+      position: relative;
+      padding: 3px 0 8px;
+      border: 0;
+      font-size: 13px;
+      justify-self: center;
+      width: 100%;
+      max-width: 54px;
+    }
+    .days button span {
+      position: absolute;
+      bottom: 3px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 3px;
+    }
+    .days .dot:before {
+      display: block;
+      width: 5px;
+      height: 5px;
+      margin: 0;
+    }
+    .days .today {
+      box-shadow: inset 0 0 0 1px #96b3ff;
+      color: var(--blue);
+    }
+    .days [aria-pressed='true'] {
+      background: var(--tint);
+      color: var(--blue);
+      font-weight: 650;
+    }
+    .agenda {
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .agenda b {
+      flex: 1;
+    }
+    .agenda small {
+      white-space: nowrap;
+    }
+    .lanes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .lane {
+      background: #f5f7fb;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .lane h3 {
+      padding: 0 2px 4px;
+    }
+    .lane h3 small {
+      margin-left: 8px;
+    }
+    article {
+      margin-top: 8px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .choose-task {
+      display: block;
+      width: 100%;
+      padding: 3px 0;
+      margin: 4px 0 9px;
+      text-align: left;
+      font-weight: 600;
+      background: transparent;
+      border: 0;
+      overflow-wrap: anywhere;
+    }
+    .choose-task:hover,
+    .choose-task[aria-pressed='true'] {
+      color: var(--blue);
+    }
+    article.chosen {
+      border-color: #5281ed;
+      box-shadow: 0 0 0 2px var(--tint);
+    }
+    .projects {
+      display: grid;
+      gap: 7px;
+    }
+    .projects button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      padding: 10px 14px;
+      gap: 8px;
+    }
+    .projects button[aria-pressed='true'] {
+      color: var(--blue);
+      background: var(--tint);
+      border-color: #b3c7fc;
+      font-weight: 600;
+    }
+    .projects small {
+      white-space: nowrap;
+    }
+    .facts {
+      display: grid;
+      grid-template-columns: 85px minmax(0, 1fr);
+      gap: 12px;
+      margin: 20px 0;
+    }
+    .facts dt {
+      color: var(--muted);
+    }
+    .facts dd {
+      margin: 0;
+    }
+    .task-name {
+      font-size: 19px;
+      line-height: 1.45;
+    }
+    .highlight {
+      color: var(--blue);
+      padding: 5px 8px;
+      background: var(--tint);
+      border-radius: 6px;
+    }
+    .undated {
+      display: block;
+      margin-bottom: 8px;
+    }
+    #grid:has(> .panel[data-renderer='navigator.v1']) .summary {
+      margin: 16px 0;
+    }
+    #grid:has(> .panel[data-renderer='navigator.v1']) .ring {
+      width: 86px;
+      font-size: 22px;
+    }
+    #grid:has(> .panel[data-renderer='navigator.v1']) .ring:before {
+      inset: 8px;
+    }
+    article > small,
+    .row {
+      justify-content: space-between;
+    }
+    article > small {
+      display: flex;
+      color: var(--blue);
+    }
+    time {
+      color: var(--muted);
+    }
+    article select {
+      padding: 3px;
+      font-size: 12px;
+    }
+    #pair {
+      max-width: 580px;
+      margin: 12vh auto;
+      line-height: 2.2;
+    }
+    dialog {
+      color: inherit;
+      width: min(440px, 95%);
+      padding: 22px;
+    }
+    dialog::backdrop {
+      background: #12203855;
+    }
+    dialog input,
+    dialog label {
+      display: block;
+      width: 100%;
+      margin: 12px 0;
+    }
+    dialog {
+      max-height: 92vh;
+      overflow: auto;
+    }
+    dialog .row {
+      margin: 10px 0;
+      gap: 6px;
+    }
+    dialog .row span {
+      flex: 1;
+      overflow-wrap: anywhere;
+    }
+    dialog button {
+      padding: 6px 9px;
+      font-size: 13px;
+    }
+    .group {
+      min-width: 0;
+      align-self: start;
+      border-radius: 18px;
+      background: #e6edf7;
+      padding: 12px;
+    }
+    .group:last-child:nth-child(odd) {
+      grid-column: 1/-1;
+    }
+    .group-head {
+      padding: 4px 6px 12px;
+      gap: 8px;
+    }
+    .group-head button {
+      font-size: 12px;
+      padding: 5px 10px;
+      flex: none;
+    }
+    .group-title {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .group-title h2 {
+      font-size: 19px;
+    }
+    .group-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .group .group {
+      padding: 4px;
+      border-left: 2px solid #b6c8ee;
+    }
+    .group .panel {
+      padding: 15px 18px;
+      border-radius: 12px;
+      min-width: 0;
+    }
+    .group .summary {
+      margin: 16px 0;
+    }
+    .group .ring {
+      width: 88px;
+      font-size: 21px;
+    }
+    .group .ring:before {
+      inset: 8px;
+    }
+    .group .measure {
+      padding: 8px 0;
+    }
+    .group .lanes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .group .lane {
+      padding: 8px;
+    }
+    .group .lane:has(article) article {
+      margin-top: 4px;
+    }
+    .group .days button {
+      padding-top: 2px;
+    }
+    .group .days {
+      row-gap: 1px;
+    }
+    .group .panel h2 {
+      font-size: 15px;
+    }
+    .editor-item {
+      border-top: 1px solid var(--line);
+      padding-bottom: 6px;
+    }
+    .editor-item select {
+      width: 100%;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    dialog small {
+      display: block;
+      margin: 14px 0 6px;
+    }
+    dialog small[hidden],
+    #shared[hidden] {
+      display: none;
+    }
+    #shared {
+      color: var(--blue);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    #add,
+    #nested {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #io { margin:16px 0; padding:12px; border:1px solid #dde2ec; border-radius:12px }
+    #io summary {cursor:pointer; font-weight:600}
+    #connections .row {margin-top:8px;gap:6px;flex-wrap:wrap}
+    #connections select,#connections input {min-width:90px;max-width:100%;flex:1}
+    #connections input[type=checkbox] {min-width:14px;flex:none;width:14px;height:14px}
+    #feedback {
+      color: #aa4020;
+      margin: 10px 0;
+    }
+    #notice {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: white;
+      border-radius: 10px;
+      padding: 10px 18px;
+      max-width: 90%;
+    }
+    @media (max-width: 920px) {
+      #grid,
+      .lanes {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .summary {
+        margin: 20px 0;
+      }
+      .toolbar h1 {
+        width: 100%;
+      }
+      .toolbar select {
+        max-width: 46%;
+      }
+    }
+    @media (max-width: 560px) {
+      .group {
+        padding: 7px;
+      }
+      .group .panel {
+        padding: 12px;
+      }
+      .group .summary {
+        gap: 6px;
+      }
+      .group .counts {
+        gap: 4px;
+      }
+      .group .ring {
+        width: 76px;
+      }
+      .group .month {
+        flex-wrap: wrap;
+      }
+      .wrap {
+        width: 93%;
+      }
+      header .wrap {
+        gap: 8px;
+      }
+      header small {
+        font-size: 11px;
+      }
+      header a {
+        font-size: 12px;
+      }
+      .toolbar {
+        margin: 18px 0 14px;
+        gap: 6px;
+      }
+      .toolbar button,
+      .toolbar select {
+        font-size: 13px;
+        padding: 7px;
+      }
+      .panel {
+        padding: 16px;
+      }
+      .ring {
+        width: 84px;
+        font-size: 20px;
+      }
+      .ring:before {
+        inset: 8px;
+      }
+      .summary {
+        gap: 10px;
+      }
+      .counts strong {
+        font-size: 20px;
+      }
+      .measure {
+        grid-template-columns: minmax(90px, 1fr) 37% 32px;
+        gap: 6px;
+      }
+      .month {
+        gap: 6px;
+      }
+      .month button {
+        padding: 3px 7px;
+      }
+      .month b {
+        font-size: 13px;
+      }
+      #sources {
+        gap: 6px;
+      }
+      #sources button {
+        padding: 6px 9px;
+      }
+      #sources small {
+        margin: 0 0 0 5px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+    }
+    .preview header,
+    .preview .toolbar,
+    .preview #sources,
+    .preview [data-renderer='detail.v1'] button.primary {
+      display: none;
+    }
+    .preview .wrap {
+      width: 97%;
+      padding: 12px 0;
+    }
+    .preview #grid {
+      padding-bottom: 10px;
+      gap: 12px;
+    }
+    @media (min-width: 921px) {
+      #grid.zoned {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 12px;
+      }
+      #grid.zoned > .panel {
+        padding: 14px;
+        grid-column: span 6;
+      }
+      #grid.zoned > .panel[data-area='left'] {
+        grid-column: 1/4;
+        grid-row: 1;
+      }
+      #grid.zoned > .panel[data-area='center'] {
+        grid-column: 4/10;
+        grid-row: 1;
+      }
+      #grid.zoned > .panel[data-area='right'] {
+        grid-column: 10/13;
+        grid-row: 1;
+      }
+      #grid.zoned > .panel[data-area='bottom'] {
+        grid-column: span 6;
+      }
+      #grid.zoned > .panel:nth-child(1 of [data-area='bottom']):nth-last-child(1 of [data-area='bottom']) {
+        grid-column: 1/-1;
+      }
+      /* Keep the upper row occupied so auto-placement cannot pull lower panels up. */
+      #grid.zoned:has(> [data-area='left']):has(> [data-area='right']):not(:has(> [data-area='center'])) {
+        --split: 7;
+        &:has(> [data-area='right'][data-renderer='kanban.v1']) { --split: 4; }
+        > .panel[data-area='left'] { grid-column: 1/var(--split); }
+        > .panel[data-area='right'] { grid-column: var(--split)/-1; }
+        > .panel[data-area='right'][data-renderer='kanban.v1'] .lanes {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      #grid.zoned .lane {
+        padding: 7px;
+      }
+      #grid.zoned .lanes {
+        gap: 7px;
+      }
+      #grid.zoned article {
+        padding: 8px;
+      }
+      #grid.zoned article .row,
+      #grid.zoned .panel > .row,
+      #grid.zoned .month {
+        flex-wrap: wrap;
+      }
+      #grid.zoned .panel:is([data-area='left'], [data-area='right']) .lanes {
+        grid-template-columns: 1fr;
+      }
+      #grid.zoned .facts {
+        grid-template-columns: 64px minmax(0, 1fr);
+        gap: 10px;
+      }
+    }
+    #sources[hidden] {
+      display: none;
+    }
+    .live-count {
+      color: var(--green);
+      white-space: nowrap;
+    }
+    .live-panel {
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+    }
+    .record-choice {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      padding: 12px 14px;
+      width: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .record-choice[aria-pressed='true'] {
+      background: var(--tint);
+      color: var(--blue);
+      border-color: #88aaf5;
+    }
+    .live-panel dl {
+      display: grid;
+      grid-template-columns: minmax(96px, 34%) minmax(0, 1fr);
+      margin: 0;
+      gap: 8px;
+      font-size: 14px;
+    }
+    .live-panel dt {
+      color: var(--muted);
+    }
+    .live-panel dd {
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .live-panel .multiline {
+      font:
+        13px/1.65 ui-monospace,
+        monospace;
+      padding: 12px;
+      background: #f5f7fb;
+      border-radius: 9px;
+    }
+    .live-form,
+    .live-form label {
+      display: grid;
+      gap: 8px;
+    }
+    .live-form input, .live-form select { min-width: 0; width: 100%; }
+    .live-form button {
+      justify-self: start;
+    }
+    .live-result {
+      max-height: 360px;
+      overflow: auto;
+    }
+    .live-result dl {
+      margin: 10px 0;
+      padding: 12px;
+      background: #f4f7fb;
+      border-radius: 10px;
+    }
+    .read-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      margin: 6px 0 12px;
+      font-size: 14px;
+    }
+    .read-table th, .read-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid #e8edf5;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    .read-table th { color: var(--muted); font-weight: 500; }
+    .live-result pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 12px;
+    }
+    .live-panel .relation {
+      justify-self: start;
+      color: var(--blue);
+      padding: 6px 10px;
+    }
+    .live-panel > div:not(:empty) {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+    @media (max-width: 560px) {
+      .live-panel dl {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+      }
+      .live-panel h2 {
+        font-size: 15px;
+      }
+    }
+    .instrument {display:grid;gap:12px;margin-top:16px}
+  .instrument .measure {display:grid;grid-template-columns:5em minmax(0,1fr) 4em;align-items:center;gap:10px;margin:0}
+  .measure meter,.measure input {min-width:0;width:100%;accent-color:#4176e6;padding:0;height:20px}
+  .measure output {font-variant-numeric:tabular-nums;text-align:right}
+  .instrument .row {flex-wrap:wrap}
+  .instrument .selected {background:#4176e615;border-radius:8px}
+  #issues {overflow-wrap:anywhere}
+</style>
+  <header>
+    <div class="wrap">
+      <span class="logo">◈</span><b>DSH 语义工作区</b><small id="status">连接中</small
+      ><a href="/semantic/workspace/" target="_blank" rel="noopener">工作区 ↗</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="pair">
+      <p id="hint">正在连接本机宿主…</p>
+      <code id="code"></code><button id="retry" hidden>重新连接</button>
+    </section>
+    <div id="app" hidden>
+      <div class="toolbar">
+        <h1>组合工作台</h1>
+        <select id="layout" aria-label="当前组合"></select
+        ><button id="edit">编辑组合</button><button class="primary" id="create">另存为…</button>
+      </div>
+      <nav id="sources"></nav>
+      <div id="grid"></div>
+      <details id="diagnostics" hidden><summary>组合诊断</summary><div id="issues"></div></details>
+    </div>
+  </main>
+  <dialog id="editor">
+    <h2>编辑组合</h2>
+    <p id="shared" hidden>只修改当前副本。原组合和其他位置保持不变。</p>
+    <label>组合名称<input id="name" maxlength="60" /></label>
+    <div id="parts"></div>
+    <div id="add"></div>
+    <small id="nest-label">复制已有组合 · 每个副本可独立编辑、绑定上下文</small>
+    <div id="nested"></div>
+    <details id="io"><summary>组合输入、输出与跨层联动</summary>
+      <div id="connections"></div>
+    </details>
+    <p id="feedback" role="alert"></p>
+    <div class="row">
+      <button id="remove">删除组合</button><button id="cancel">取消</button
+      ><button id="save" class="primary">保存组合</button>
+    </div>
+  </dialog>
+  <div id="notice" hidden role="status"></div>
+  <script type="module" src="./studio.mjs"></script>
+</html>

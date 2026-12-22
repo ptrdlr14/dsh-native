@@ -7,6 +7,7 @@
  */
 
 import { readFileSync } from 'node:fs'
+import { remoteSemantic } from '@deepseek-ai/dsh-typert-protocol/remote-info'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -226,6 +227,7 @@ function requireInvocation(pkgName: string, value: unknown): void {
     requireStrictCodec(pkgName, parameter.codec, `invocation "${id}" parameter codec`)
     if (parameter.strictCodec !== undefined) requireStrictCodec(pkgName, parameter.strictCodec, `invocation "${id}" strict input codec`)
   }
+  if (invocation.semantic !== undefined) remoteSemantic(invocation.semantic, wires)
   if (invocation.cancellation !== undefined) {
     const cancellation = requireObject(pkgName, invocation.cancellation, `invocation "${id}" cancellation`)
     if (cancellation.parameter !== 'signal') {

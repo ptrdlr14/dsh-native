@@ -1,0 +1,33 @@
+{
+  "emptyBoot": {
+    "count": 2,
+    "returnedFirst": true,
+    "disposedAtReturn": [
+      false,
+      true
+    ]
+  },
+  "failedBoot": {
+    "count": 2,
+    "disposed": [
+      true,
+      true
+    ]
+  },
+  "native": {
+    "count": 1,
+    "returnedFirst": true,
+    "disposed": [
+      true
+    ]
+  },
+  "transientRead": {
+    "before": "ready",
+    "during": "unavailable",
+    "after": "unavailable",
+    "frames": [
+      "end"
+    ],
+    "sameRefReadable": true
+  }
+}

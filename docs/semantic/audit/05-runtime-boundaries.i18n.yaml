@@ -1,0 +1,13 @@
+# Bilingual-pair consistency record for 05-runtime-boundaries.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/semantic/audit/05-runtime-boundaries.md
+/05-runtime-boundaries:
+  en: df9b10cc4c6f5ccc
+  zh: 8502ffc9428e232b
+/05-runtime-boundaries/f5-profile-and-identity-boundaries:
+  en: a3d1fa6877b46623
+  zh: 8d5685217104d3f7
+/05-runtime-boundaries/boundaries-that-still-leak-responsibilities:
+  en: 6610cf2d98a0b97a
+  zh: a7f7ec281879341e

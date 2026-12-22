@@ -1,0 +1,635 @@
+{
+  "releaseBase": "dsh-v0.3.0-rc.4",
+  "commitsSinceBase": 258,
+  "baseTree": "50ec9a28326696d59225d524c65c8470f795f14d",
+  "node": "v26.10.0",
+  "artifacts": {
+    "packagesScanned": 438,
+    "exporting": 55,
+    "missing": [],
+    "clients": 55,
+    "clientKeyMismatches": [],
+    "packagesWithoutCalls": 0,
+    "namespaces": 60,
+    "endpointRows": 338,
+    "uniqueEndpoints": 338,
+    "byMode": {
+      "unary": 289,
+      "stream": 49
+    },
+    "direct": 338,
+    "described": 338,
+    "input": 330,
+    "output": 224,
+    "lookup": 77,
+    "cancellable": 161,
+    "uplink": 1,
+    "both": 223,
+    "sessionController": [
+      "session/attachment",
+      "session/cancel",
+      "session/control*",
+      "session/create",
+      "session/events",
+      "session/follow*",
+      "session/fork",
+      "session/list",
+      "session/observeEvent*",
+      "session/observeProjections*",
+      "session/observeState*",
+      "session/projections",
+      "session/prompt",
+      "session/rename",
+      "session/search",
+      "session/selectModel",
+      "session/state",
+      "session/updateQueue",
+      "session/wait",
+      "skills/list"
+    ],
+    "byNamespace": {
+      "account": 12,
+      "deepseekChatImport": 1,
+      "job": 3,
+      "remoteAccess": 1,
+      "session": 19,
+      "skills": 1,
+      "credentials": 3,
+      "models": 2,
+      "settings": 5,
+      "terminal": 10,
+      "directoryPicker": 3,
+      "workspace": 12,
+      "desktopFiles": 3,
+      "workspaceFiles": 6,
+      "pluginManager": 15,
+      "pluginMarket": 4,
+      "fileUploads": 1,
+      "pluginEvents": 1,
+      "productAnalytics": 3,
+      "remoteConnection": 6,
+      "connectorAccounts": 3,
+      "pluginRegistryProbe": 1,
+      "sessionStatus": 2,
+      "toolResults": 1,
+      "appCast": 3,
+      "cuaAccess": 15,
+      "fileReferences": 1,
+      "sessionReferenceResolver": 1,
+      "officeKit": 2,
+      "speech": 6,
+      "claudeCodeMods": 2,
+      "connectors": 6,
+      "cotTranslation": 2,
+      "execHostOption": 4,
+      "forgePanel": 65,
+      "imConnector": 7,
+      "officePreview": 16,
+      "sidechat": 2,
+      "liveshareShares": 16,
+      "readAloud": 5,
+      "sessionAutoResume": 2,
+      "dynamicCordisRunner": 12,
+      "pluginRecommendations": 1,
+      "sessionFeedback": 1,
+      "messageFeedback": 3,
+      "goals": 7,
+      "deviceHub": 5,
+      "pluginInventory": 1,
+      "actionCards": 1,
+      "commands": 2,
+      "permissionPresets": 2,
+      "userQuestions": 4,
+      "llm": 3,
+      "mcpManager": 3,
+      "agentPresets": 4,
+      "schedule": 9,
+      "frameForwarding": 2,
+      "subagents": 3,
+      "agentTeams": 1,
+      "web": 1
+    }
+  },
+  "facade": {
+    "packages": 35,
+    "endpointRows": 171
+  },
+  "generatedCatalogs": {
+    "host": {
+      "services": 138,
+      "events": 109
+    },
+    "client": {
+      "services": 8,
+      "events": 4
+    }
+  },
+  "profile": {
+    "initial": {
+      "typert": false,
+      "typertGateway": false,
+      "remoteAccess": true,
+      "cordisInspect": false,
+      "settings": true,
+      "sessionProjections": true,
+      "sessionController": false,
+      "pluginManager": true,
+      "ui": true,
+      "uiKernel": true
+    },
+    "entries": [
+      "cordis:agent",
+      "cordis:agent-loop",
+      "cordis:config-editor",
+      "cordis:goal",
+      "cordis:include",
+      "cordis:llm",
+      "cordis:llm-pi-ai",
+      "cordis:plugin-manager",
+      "cordis:plugin-market",
+      "cordis:session",
+      "cordis:session-data-persisted",
+      "cordis:session-projection",
+      "cordis:session-stats",
+      "cordis:settings",
+      "cordis:system-prompt",
+      "cordis:tool-registry-native",
+      "cordis:tool-todo",
+      "cordis:tools"
+    ],
+    "mapping": [
+      {
+        "entry": "cordis:agent",
+        "package": "@deepseek-ai/dsh-agent",
+        "declared": 0,
+        "receiversPresent": 0
+      },
+      {
+        "entry": "cordis:agent-loop",
+        "package": "@deepseek-ai/dsh-agent-loop",
+        "declared": 0,
+        "receiversPresent": 0
+      },
+      {
+        "entry": "cordis:config-editor",
+        "package": "@deepseek-ai/dsh-config-editor",
+        "declared": 0,
+        "receiversPresent": 0
+      },
+      {
+        "entry": "cordis:goal",
+        "package": "@deepseek-ai/dsh-goal",
+        "declared": 7,
+        "receiversPresent": 7
+      },
+      {
+        "entry": "cordis:llm",
+        "package": "@deepseek-ai/dsh-llm",
+        "declared": 3,
+        "receiversPresent": 3
+      },
+      {
+        "entry": "cordis:llm-pi-ai",
+        "package": "@deepseek-ai/dsh-llm-pi-ai",
+        "declared": 0,
+        "receiversPresent": 0
+      },
+      {
+        "entry": "cordis:plugin-manager",
+        "package": "@deepseek-ai/dsh-plugin-manager",
+        "declared": 15,
+        "receiversPresent": 15
+      },
+      {
+        "entry": "cordis:plugin-market",
+        "package": "@deepseek-ai/dsh-plugin-market",
+        "declared": 4,
+        "receiversPresent": 4
+      },
+      {
+        "entry": "cordis:session",
+        "package": "@deepseek-ai/dsh-session-store",
+        "declared": 0,
+        "receiversPresent": 0
+      },
+      {
+        "entry": "cordis:session-data-persisted",
+        "package": "@deepseek-ai/dsh-session-data-persisted",
+        "declared": 0,
+        "receiversPresent": 0
+      },
+      {
+        "entry": "cordis:session-projection",
+        "package": "@deepseek-ai/dsh-session-projection",
+        "declared": 0,
+        "receiversPresent": 0
+      },
+      {
+        "entry": "cordis:session-stats",
+        "package": "@deepseek-ai/dsh-session-stats",
+        "declared": 0,
+        "receiversPresent": 0
+      },
+      {
+        "entry": "cordis:settings",
+        "package": "@deepseek-ai/dsh-settings",
+        "declared": 0,
+        "receiversPresent": 0
+      },
+      {
+        "entry": "cordis:system-prompt",
+        "package": "@deepseek-ai/dsh-system-prompt",
+        "declared": 0,
+        "receiversPresent": 0
+      },
+      {
+        "entry": "cordis:tool-registry-native",
+        "package": "@deepseek-ai/dsh-tool-registry-native",
+        "declared": 0,
+        "receiversPresent": 0
+      },
+      {
+        "entry": "cordis:tool-todo",
+        "package": "@deepseek-ai/dsh-tool-todo",
+        "declared": 0,
+        "receiversPresent": 0
+      },
+      {
+        "entry": "cordis:tools",
+        "package": "@deepseek-ai/dsh-tools",
+        "declared": 0,
+        "receiversPresent": 0
+      }
+    ],
+    "sessionMissing": [
+      "agentDefaultModel",
+      "attachments",
+      "fileUploads",
+      "sessionQuery",
+      "typert",
+      "typertGateway",
+      "workspaceRegistry"
+    ],
+    "afterAuto": {
+      "endpoints": 0,
+      "packages": 0
+    },
+    "afterGatewaySessionMissing": [
+      "agentDefaultModel",
+      "attachments",
+      "fileUploads",
+      "sessionQuery",
+      "workspaceRegistry"
+    ]
+  },
+  "registry": {
+    "onRegister": 20,
+    "receiver": false,
+    "notifications": 20,
+    "missingService": "gateway/service-unavailable",
+    "unprivileged": "remote-access/denied",
+    "afterDispose": 0,
+    "notificationsTotal": 40,
+    "withdrawn": "gateway/definition-unavailable"
+  },
+  "configuredLoader": {
+    "descriptors": 15,
+    "listAsOwner": "array",
+    "afterDispose": 0
+  },
+  "resource": {
+    "opened": 1,
+    "reading": "live",
+    "afterFirst": false,
+    "afterLast": true
+  },
+  "store": {
+    "notify": 1,
+    "unchangedBranch": true,
+    "final": 3
+  },
+  "scope": {
+    "visible": [
+      "left",
+      "parent"
+    ],
+    "unshadowed": [
+      "parent",
+      "parent"
+    ],
+    "afterParent": [
+      "global",
+      "global"
+    ],
+    "seen": [
+      "left",
+      "parent",
+      "root"
+    ]
+  },
+  "gateway": {
+    "before": "array",
+    "during": "array",
+    "guest": "remote-access/denied",
+    "extraArgument": "gateway/arguments-invalid",
+    "afterGrant": "array",
+    "afterRevoke": "remote-access/denied",
+    "after": "gateway/definition-unavailable",
+    "serviceStillAvailable": true
+  },
+  "tests": {
+    "totals": {
+      "files": 391,
+      "passed": 7296,
+      "skipped": 28,
+      "failed": 0
+    },
+    "skips": {
+      "packages/typert/generator/tests/cordis-catalog-contract.spec.ts": 28
+    },
+    "byPackage": {
+      "api/gateway": {
+        "files": 14,
+        "passed": 443,
+        "skipped": 0,
+        "failed": 0
+      },
+      "api/job-controller": {
+        "files": 5,
+        "passed": 57,
+        "skipped": 0,
+        "failed": 0
+      },
+      "api/remote-access": {
+        "files": 2,
+        "passed": 40,
+        "skipped": 0,
+        "failed": 0
+      },
+      "api/remotes": {
+        "files": 1,
+        "passed": 6,
+        "skipped": 0,
+        "failed": 0
+      },
+      "api/session-controller": {
+        "files": 52,
+        "passed": 1182,
+        "skipped": 0,
+        "failed": 0
+      },
+      "api/settings-controller": {
+        "files": 3,
+        "passed": 29,
+        "skipped": 0,
+        "failed": 0
+      },
+      "api/workspace-controller": {
+        "files": 5,
+        "passed": 75,
+        "skipped": 0,
+        "failed": 0
+      },
+      "api/workspace-files": {
+        "files": 16,
+        "passed": 293,
+        "skipped": 0,
+        "failed": 0
+      },
+      "boot/config-editor": {
+        "files": 1,
+        "passed": 26,
+        "skipped": 0,
+        "failed": 0
+      },
+      "client/connection": {
+        "files": 15,
+        "passed": 201,
+        "skipped": 0,
+        "failed": 0
+      },
+      "client/hmr": {
+        "files": 3,
+        "passed": 14,
+        "skipped": 0,
+        "failed": 0
+      },
+      "client/modules": {
+        "files": 10,
+        "passed": 342,
+        "skipped": 0,
+        "failed": 0
+      },
+      "client/resources": {
+        "files": 2,
+        "passed": 28,
+        "skipped": 0,
+        "failed": 0
+      },
+      "client/store": {
+        "files": 1,
+        "passed": 23,
+        "skipped": 0,
+        "failed": 0
+      },
+      "client/ui-action-cards": {
+        "files": 3,
+        "passed": 14,
+        "skipped": 0,
+        "failed": 0
+      },
+      "client/ui-commands": {
+        "files": 5,
+        "passed": 151,
+        "skipped": 0,
+        "failed": 0
+      },
+      "client/ui-conversation": {
+        "files": 61,
+        "passed": 1047,
+        "skipped": 0,
+        "failed": 0
+      },
+      "client/ui-model-selection": {
+        "files": 4,
+        "passed": 114,
+        "skipped": 0,
+        "failed": 0
+      },
+      "client/ui-renderer": {
+        "files": 18,
+        "passed": 228,
+        "skipped": 0,
+        "failed": 0
+      },
+      "client/ui-session": {
+        "files": 1,
+        "passed": 26,
+        "skipped": 0,
+        "failed": 0
+      },
+      "client/ui-settings": {
+        "files": 7,
+        "passed": 59,
+        "skipped": 0,
+        "failed": 0
+      },
+      "client/ui-settings-models": {
+        "files": 14,
+        "passed": 523,
+        "skipped": 0,
+        "failed": 0
+      },
+      "client/ui-slots": {
+        "files": 5,
+        "passed": 38,
+        "skipped": 0,
+        "failed": 0
+      },
+      "client/ui-theme": {
+        "files": 24,
+        "passed": 186,
+        "skipped": 0,
+        "failed": 0
+      },
+      "core/scope": {
+        "files": 2,
+        "passed": 21,
+        "skipped": 0,
+        "failed": 0
+      },
+      "core/tools": {
+        "files": 11,
+        "passed": 312,
+        "skipped": 0,
+        "failed": 0
+      },
+      "experimental/client-ui-slot-inspector": {
+        "files": 5,
+        "passed": 41,
+        "skipped": 0,
+        "failed": 0
+      },
+      "experimental/liveshare": {
+        "files": 4,
+        "passed": 151,
+        "skipped": 0,
+        "failed": 0
+      },
+      "extensions/cordis-client-runner": {
+        "files": 7,
+        "passed": 117,
+        "skipped": 0,
+        "failed": 0
+      },
+      "extensions/cordis-host-runner": {
+        "files": 8,
+        "passed": 135,
+        "skipped": 0,
+        "failed": 0
+      },
+      "extensions/tool-cordis": {
+        "files": 2,
+        "passed": 20,
+        "skipped": 0,
+        "failed": 0
+      },
+      "host/plugin-inventory": {
+        "files": 1,
+        "passed": 9,
+        "skipped": 0,
+        "failed": 0
+      },
+      "interaction/action-cards": {
+        "files": 5,
+        "passed": 25,
+        "skipped": 0,
+        "failed": 0
+      },
+      "interaction/commands": {
+        "files": 2,
+        "passed": 62,
+        "skipped": 0,
+        "failed": 0
+      },
+      "interaction/permission-presets": {
+        "files": 4,
+        "passed": 55,
+        "skipped": 0,
+        "failed": 0
+      },
+      "interaction/user-approval": {
+        "files": 2,
+        "passed": 41,
+        "skipped": 0,
+        "failed": 0
+      },
+      "interaction/user-questions": {
+        "files": 4,
+        "passed": 85,
+        "skipped": 0,
+        "failed": 0
+      },
+      "preset/agent-preset-registry": {
+        "files": 6,
+        "passed": 64,
+        "skipped": 0,
+        "failed": 0
+      },
+      "sdk/client": {
+        "files": 6,
+        "passed": 154,
+        "skipped": 0,
+        "failed": 0
+      },
+      "sdk/protocol": {
+        "files": 1,
+        "passed": 19,
+        "skipped": 0,
+        "failed": 0
+      },
+      "sdk/server": {
+        "files": 19,
+        "passed": 335,
+        "skipped": 0,
+        "failed": 0
+      },
+      "session/session-projection": {
+        "files": 5,
+        "passed": 97,
+        "skipped": 0,
+        "failed": 0
+      },
+      "settings/settings": {
+        "files": 5,
+        "passed": 55,
+        "skipped": 0,
+        "failed": 0
+      },
+      "typert/generator": {
+        "files": 11,
+        "passed": 263,
+        "skipped": 28,
+        "failed": 0
+      },
+      "typert/loader": {
+        "files": 2,
+        "passed": 19,
+        "skipped": 0,
+        "failed": 0
+      },
+      "typert/protocol": {
+        "files": 6,
+        "passed": 42,
+        "skipped": 0,
+        "failed": 0
+      },
+      "typert/registry": {
+        "files": 1,
+        "passed": 29,
+        "skipped": 0,
+        "failed": 0
+      }
+    }
+  }
+}

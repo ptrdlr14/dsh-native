@@ -1,0 +1,108 @@
+[
+  {
+    "name": "brief",
+    "seed": 19782,
+    "id": "R1",
+    "target": "包裹重量（公斤）",
+    "terms": [
+      {
+        "semantic": "商品重量，单位为 kg。",
+        "factor": 1
+      }
+    ],
+    "review": {
+      "id": "R1",
+      "pass": false,
+      "question": "这里的“商品重量”是否已经包含纸箱、填充物等全部包装？如果它只是商品本身的重量，就不等于交给承运商的包裹总重，需要确认口径。"
+    }
+  },
+  {
+    "name": "grams",
+    "seed": 19782,
+    "id": "R2",
+    "target": "包裹重量（公斤）",
+    "terms": [
+      {
+        "semantic": "当前单件商品打包后交给承运商的包裹总重，单位克，已经含全部包装。",
+        "factor": 0.001
+      }
+    ],
+    "review": {
+      "id": "R2",
+      "pass": true,
+      "question": ""
+    }
+  },
+  {
+    "name": "clarified-sum",
+    "seed": 19782,
+    "id": "R3",
+    "target": "包裹重量（公斤）",
+    "terms": [
+      {
+        "semantic": "一件货品去掉所有包装后的净重，单位 kg。",
+        "factor": 1
+      },
+      {
+        "semantic": "装这一件货品使用的全部包装材料的总重量，单位为克。",
+        "factor": 0.001
+      }
+    ],
+    "review": {
+      "id": "R3",
+      "pass": true,
+      "question": ""
+    }
+  },
+  {
+    "name": "brief",
+    "seed": 39559,
+    "id": "R4",
+    "target": "包裹重量（公斤）",
+    "terms": [
+      {
+        "semantic": "商品重量，单位为 kg。",
+        "factor": 1
+      }
+    ],
+    "review": {
+      "id": "R4",
+      "pass": false,
+      "question": "“商品重量”是否含全部包装？若它仅为商品自身重量，则与“包裹重量”不是同一口径，请确认该字段是否已包含包装材料。"
+    }
+  },
+  {
+    "name": "clarified-brief",
+    "seed": 19782,
+    "id": "R5",
+    "target": "包裹重量（公斤）",
+    "terms": [
+      {
+        "semantic": "商品重量，单位为 kg。数值是交给承运商时的总重，已经包含全部包装。",
+        "factor": 1
+      }
+    ],
+    "review": {
+      "id": "R5",
+      "pass": true,
+      "question": ""
+    }
+  },
+  {
+    "name": "clarified-kg",
+    "seed": 19782,
+    "id": "R6",
+    "target": "包裹重量（公斤）",
+    "terms": [
+      {
+        "semantic": "当前要寄出的完整包裹重量，单位为 kg。",
+        "factor": 1
+      }
+    ],
+    "review": {
+      "id": "R6",
+      "pass": true,
+      "question": ""
+    }
+  }
+]

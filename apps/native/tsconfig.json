@@ -1,0 +1,32 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "incremental": false,
+    "composite": false,
+    "noEmit": true,
+    "strict": true,
+    "allowImportingTsExtensions": true,
+    "noUncheckedIndexedAccess": false,
+    "exactOptionalPropertyTypes": false,
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "references": [
+    { "path": "../../vendor/cordis" },
+    { "path": "../../vendor/cosmokit" },
+    { "path": "../../vendor/loader" },
+    { "path": "../../vendor/include" },
+    { "path": "../../packages/boot/app-boot" },
+    { "path": "../../packages/boot/plugin-manager" },
+    { "path": "../../packages/boot/plugin-market" },
+    { "path": "../../packages/core/agent" },
+    { "path": "../../packages/core/agent-loop" },
+    { "path": "../../packages/core/session" },
+    { "path": "../../packages/session/session-stats" },
+    { "path": "../../packages/session/session-projection" },
+    { "path": "../../packages/llm/llm" },
+    { "path": "../../packages/todo/tool-todo" },
+    { "path": "../../packages/goal/goal" }
+  ],
+  "include": ["src", "server", "web/*.ts"]
+}

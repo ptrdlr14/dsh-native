@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/semantic/README.md
+/dsh-semantic-architecture-review:
+  en: e4df3bb18700d873
+  zh: 3cc7eea68e69ffc9
+/dsh-semantic-architecture-review/findings-by-decision-urgency:
+  en: ec2a829f870e2e4b
+  zh: b6d2b0b723e711f9
+/dsh-semantic-architecture-review/interpretation-and-next-decisions:
+  en: f35758a272b9b089
+  zh: 45144952c82b17b6
+/dsh-semantic-architecture-review/validation-status:
+  en: c65e50e2c40c0caf
+  zh: dcef93d6f66befae

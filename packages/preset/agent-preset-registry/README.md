@@ -47,6 +47,10 @@ The Web definitions come from the `dsh-web-app` bundle, and the [`sdk-preset` pr
 
 The registry writes no declarations. The `read` Remote renders one declaration’s child list back as entry-list YAML (`!!js` conditions included) so a client can show what a preset composes; nothing accepts YAML back. A new preset or an override of a shipped one is a bundle patch: an `insert` of a `@deepseek-ai/dsh-agent-preset` row, or a patch keyed by that row’s id, installed into the profile with `plugin_manager`; Creator mode authors such bundles in conversation.
 
+The list and read methods declare agent-preset.list.v1 and agent-preset.read.v1. The read suggestion maps a chosen presets.id into agentPreset. It only fills the field. A caller still needs permission to read a document. Review the actual plugin configuration before publishing YAML.
+
+The watch method returns the current roster and then publishes replacements when preset registrations or the volatile default change. Intermediate changes may coalesce. Each snapshot includes current diagnostics. A diagnostic change alone is not a separate notification. The read relation stays a separate user action. LiveShare restricts the stream to the owner.
+
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 

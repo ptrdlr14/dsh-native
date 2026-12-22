@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs'
 import { inspect, parseEnv } from 'node:util'
 import { captureStartupComposition, type StartupCompositionDiagnostic } from './startup-diagnostics.ts'
 export type { StartupCompositionDiagnostic, StartupPluginState, StartupServiceState } from './startup-diagnostics.ts'
-import { basename, dirname, isAbsolute, resolve } from 'node:path'
+import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { Context, type Fiber, type FiberState } from '@deepseek-ai/cordis'
 import Loader, {
   EntryTree, EntryValidationError, formatIssues, relocate, validateOptions, type Entry, type EntryGroup, type EntryOptions,
@@ -1339,6 +1339,7 @@ export async function auditStartupEntries(
  * @param patches - optional overlay patches applied over the included tree
  * (see {@link loadOptionalPatches}); an empty list mounts none.
  * @param prepare - optional host setup run after Loader installation and before any config-tree entry mounts.
+ * @param home - optional isolated home for Loader path helpers, without mutating process.env.
  * @param bareModuleBaseUrl - optional installed-host base for bare package
  * names; use it when the host, rather than the configuration project, owns the
  * complete plugin set.
@@ -1356,13 +1357,16 @@ export async function boot(
   patches?: PatchOptions[],
   prepare?: (ctx: Context) => Promise<void> | void,
   bareModuleBaseUrl?: string,
+  home?: string,
 ): Promise<Context> {
   const ctx = new Context()
   const startupLogs: StartupLogRecord[] = []
-  // The collector must outlive root disposal to retain asynchronous cleanup errors.
-  const diagnostics = new Context()
-  diagnostics.logger = ctx.logger
-  diagnostics.logger.exporter({
+  // The launcher owns this sink until cleanup finishes, even if prepare
+  // disposes the root. Cordis allocates positive exporter IDs. Reserve a
+  // negative slot on this fresh logger outside the root's effect stack.
+  const exporters = ctx.logger.exporters
+  const startupSink = -1
+  exporters.set(startupSink, {
     levels: { default: 2 },
     export: ({ ts, name, type, args }) => {
       if (type === 'warn' || type === 'error') startupLogs.push({ ts, name, type, args })
@@ -1373,8 +1377,12 @@ export async function boot(
   let stage = 'host preparation failed'
   try {
     ctx.baseUrl = pathToFileURL(dirname(absoluteConfigPath)).href + '/'
-    ctx.provide('dshHomePath', dshHomePath)
-    ctx.provide('dshPath', dshPath)
+    const scopedHome: typeof dshHomePath = (...parts) => join(resolveDshHome(home), ...parts)
+    const scopedPath: typeof dshPath = (location, ...parts) => dshPath(
+      typeof location === 'string' ? { category: location, dshHome: home } : { dshHome: home, ...location }, ...parts,
+    )
+    ctx.provide('dshHomePath', home === undefined ? dshHomePath : scopedHome)
+    ctx.provide('dshPath', home === undefined ? dshPath : scopedPath)
     await ctx.plugin(Loader)
     await prepare?.(ctx)
     stage = 'plugin tree failed to load'
@@ -1415,6 +1423,6 @@ export async function boot(
       : deepest instanceof Error && deepest !== cause ? `\n${deepest.stack ?? deepest.message}` : ''
     throw new Error(`${binName}: ${stage}: ${detail}${stack}`, { cause })
   } finally {
-    await diagnostics.fiber.dispose()
+    exporters.delete(startupSink)
   }
 }

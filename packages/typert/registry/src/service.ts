@@ -6,6 +6,7 @@
  */
 
 import { Context, Service } from '@deepseek-ai/cordis'
+import { remoteSemantic } from '@deepseek-ai/dsh-typert-protocol/remote-info'
 import { z } from 'zod'
 import type {
   InvocationDescriptor,
@@ -734,6 +735,7 @@ function validateInvocation(descriptor: InvocationDescriptor): void {
   if (descriptor.implementation !== undefined) {
     validateWireName('invocation implementation method', descriptor.implementation)
   }
+  if (descriptor.semantic !== undefined) remoteSemantic(descriptor.semantic, new Set(descriptor.parameters.map(p => p.wire)))
   validateCodec(descriptor.result, `${descriptor.id} result`)
   const wires = new Set<string>()
   for (const parameter of descriptor.parameters) {

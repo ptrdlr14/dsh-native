@@ -6,7 +6,9 @@
  */
 
 import { Context, Service } from '@deepseek-ai/cordis'
+import { remoteSemantic } from './remote-info.ts'
 import type {
+  RemoteSemantic,
   RemoteWireArgs,
   TypertContextMap,
   TypertResourceReader,
@@ -46,6 +48,9 @@ export type {
   RemoteFailure,
   RemoteInvocation,
   RemoteResult,
+  RemoteResource,
+  RemoteSelection,
+  RemoteSemantic,
   RemoteStream,
   RemoteStreamHandle,
   RemoteUplinkWindow,
@@ -127,6 +132,8 @@ export type RemoteInvocationMarker =
 
 /** One decorator marker discovered for a live Service instance. */
 export interface RemoteMethodMarker {
+  /** Data-only interaction metadata preserved in generated descriptors. */
+  readonly semantic?: RemoteSemantic
   /** Public instance method carrying the implementation. */
   readonly method: string
   /** Endpoint method when it differs from the implementation member. */
@@ -147,6 +154,8 @@ export interface RemoteMethodMarker {
  *   wire carries them; the default `never` admits readers of any tuple.
  */
 export interface RemoteScopeOptions<WireArgs extends readonly unknown[] = never> {
+  /** Data-only interaction metadata preserved in generated descriptors. */
+  readonly semantic?: RemoteSemantic
   /** Exported endpoint method; omission retains the implementation member name. */
   readonly name?: string
   /**
@@ -199,6 +208,8 @@ interface RemoteInitializerContext<This extends object> {
 }
 
 interface StoredRemoteMethodMarker {
+  /** Data-only interaction metadata preserved in generated descriptors. */
+  readonly semantic?: RemoteSemantic
   readonly exportName?: string
   readonly mode?: 'stream'
   readonly invocation: RemoteInvocationMarker
@@ -207,6 +218,8 @@ interface StoredRemoteMethodMarker {
 
 /** Marker fields selected by decorator arguments. */
 interface RemoteMarkerOptions {
+  /** Data-only interaction metadata preserved in generated descriptors. */
+  readonly semantic?: RemoteSemantic
   readonly mode?: 'stream'
   readonly exportName?: string
   readonly resources?: Readonly<Record<string, TypertResourceReader>>
@@ -309,15 +322,15 @@ export function Remote<This extends object, Args extends unknown[], Result>(
     return remoteDecorator({ kind: 'direct' }, markerOptions(
       methodExportOrOptions,
       REMOTE_OPTION_KEYS,
-      'Remote options require name, mode: "stream", or resources',
+      'Remote options require name, mode: "stream", resources, or semantic',
     ))
   }
   if (context === undefined) throw new TypeError('typert-protocol: Remote decorator context is missing')
   addMarkerInitializer(context, { kind: 'direct' })
 }
 
-const REMOTE_OPTION_KEYS: ReadonlySet<string> = new Set(['name', 'mode', 'resources'])
-const REMOTE_SCOPE_OPTION_KEYS: ReadonlySet<string> = new Set(['name', 'resources'])
+const REMOTE_OPTION_KEYS: ReadonlySet<string> = new Set(['name', 'mode', 'resources', 'semantic'])
+const REMOTE_SCOPE_OPTION_KEYS: ReadonlySet<string> = new Set(['name', 'resources', 'semantic'])
 
 /** Validate one decorator options object against its accepted keys and select the marker fields. */
 function markerOptions(options: RemoteMethodOptions, accepted: ReadonlySet<string>, requirement: string): RemoteMarkerOptions {
@@ -331,6 +344,7 @@ function markerOptions(options: RemoteMethodOptions, accepted: ReadonlySet<strin
   return {
     ...(mode === undefined ? {} : { mode }),
     ...(name === undefined ? {} : { exportName: name }),
+    ...(Object.hasOwn(options, 'semantic') ? { semantic: remoteSemantic(options.semantic) } : {}),
     ...(resources === undefined ? {} : { resources: resourceReaders(resources) }),
   }
 }
@@ -391,7 +405,7 @@ export function RemoteScope(
   return remoteDecorator(invocation, markerOptions(
     option,
     REMOTE_SCOPE_OPTION_KEYS,
-    'RemoteScope options require name or resources',
+    'RemoteScope options require name, resources, or semantic',
   ))
 }
 
@@ -447,7 +461,7 @@ function mark(
   prototype: object,
   method: string,
   invocation: RemoteInvocationMarker,
-  { mode, exportName, resources }: RemoteMarkerOptions,
+  { mode, exportName, resources, semantic }: RemoteMarkerOptions,
 ): void {
   const descriptor = readRemoteMethodDescriptor(prototype)
   const marker: StoredRemoteMethod = Object.freeze({
@@ -455,6 +469,7 @@ function mark(
     ...(exportName === undefined || exportName === method ? {} : { exportName }),
     ...(mode === undefined ? {} : { mode }),
     invocation: Object.freeze(invocation),
+    ...(semantic === undefined ? {} : { semantic }),
     ...(resources === undefined ? {} : { resources }),
   })
   const current = descriptor?.methods.find(candidate => candidate.method === method)
@@ -463,6 +478,7 @@ function mark(
     if (current.exportName === marker.exportName
       && current.mode === marker.mode
       && current.resources === marker.resources
+      && current.semantic === marker.semantic
       && sameInvocation(current.invocation, invocation)) return
     throw new Error(`typert-protocol: Remote method "${method}" has conflicting invocation markers`)
   }

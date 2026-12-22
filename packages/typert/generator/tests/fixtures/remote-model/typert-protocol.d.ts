@@ -139,7 +139,7 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
     context: ClassMethodDecoratorContext<This, (this: This, ...args: Args) => Result>,
   ): void
 
-  export function Remote(option: string | { readonly mode?: 'stream'; readonly name?: string; readonly resources?: object }):
+  export function Remote(option: string | { readonly mode?: 'stream'; readonly name?: string; readonly resources?: object; readonly semantic?: object }):
   <This extends object, Args extends unknown[], Result>(
     method: (this: This, ...args: Args) => Result,
     context: ClassMethodDecoratorContext<This, (this: This, ...args: Args) => Result>,
@@ -147,7 +147,7 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
 
   export function RemoteScope(
     key: Extract<keyof TypertContextMap, string>,
-    option?: string | { readonly name?: string; readonly resources?: object },
+    option?: string | { readonly name?: string; readonly resources?: object; readonly semantic?: object },
   ):
   <This extends object, Args extends unknown[], Result>(
     method: (this: This, ...args: Args) => Result,

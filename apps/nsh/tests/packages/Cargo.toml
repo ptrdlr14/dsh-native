@@ -1,0 +1,9 @@
+[package]
+name = "cordis-extension-check"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+nsh-engine = { version = "=0.10.1", features = ["updater"] }
+nsh-testing = { version = "=0.10.1", default-features = false, features = ["js"] }

@@ -1,0 +1,13 @@
+# Bilingual-pair consistency record for 01-upstream-architecture.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/semantic/audit/01-upstream-architecture.md
+/01-upstream-launch-and-discovery:
+  en: b583ff714b42b10d
+  zh: faf90427befe9a2a
+/01-upstream-launch-and-discovery/f1-two-launch-paths:
+  en: 3db1c091fea5a575
+  zh: e88286b0e65256a4
+/01-upstream-launch-and-discovery/f2-what-the-catalog-proves:
+  en: b91d6c0a79e54246
+  zh: 06bba56e38b2473b

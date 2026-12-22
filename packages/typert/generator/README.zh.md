@@ -58,6 +58,8 @@ factory 返回类实例，并保留 spec，直到 `descriptors` 或 `methods` ge
 
 `WorkspaceTypertGenerator` 先分析每个选中 face 的所有贡献方，再筛选要生成产物的包，因此包子集保留与完整构建相同的声明合并结果和输出字节。
 
+分析器直接读取语义字面量，无需执行应用代码。未知键、动态值、重复能力及不存在的联动目标参数均会导致构建失败。两份产物使用同一个调用模型。独立的 remote-info 模块与装饰器、Loader 和注册表共享校验逻辑，运行时不依赖 TypeScript 编译器。详见[协议声明](../protocol/README.zh.md)。
+
 ### 静态分析工作区
 
 静态消费方直接针对工作区的 `tsconfig.host.json` 与 `tsconfig.client.json` 聚合配置调用 `WorkspaceAnalyzer`，选择 face 与包子集，并在不生成或加载运行时产物的前提下读取生成的 `FaceModel` 与类型图。`analyzeInBatches()` 通过有界的编译器程序处理大批量包选择，模型形态保持一致；`discoverPackages()` 无需构建类型检查程序即可找出参与贡献的包，其可选的 `package.json` 谓词会在读取某个包的源码或项目配置之前就跳过该包。Typert 只解析它所分析的包的 tsconfig；校验每个被引用的 tsconfig 由包编译中的 `tsc -b` 负责。

@@ -2060,6 +2060,21 @@
     },
     {
       "doc": "docs/subsystems/typert.md",
+      "symbol": "RemoteSelection",
+      "source": "packages/typert/protocol/src/types.ts"
+    },
+    {
+      "doc": "docs/subsystems/typert.md",
+      "symbol": "RemoteResource",
+      "source": "packages/typert/protocol/src/types.ts"
+    },
+    {
+      "doc": "docs/subsystems/typert.md",
+      "symbol": "RemoteSemantic",
+      "source": "packages/typert/protocol/src/types.ts"
+    },
+    {
+      "doc": "docs/subsystems/typert.md",
       "symbol": "InvocationDescriptor",
       "source": "packages/typert/protocol/src/types.ts"
     },

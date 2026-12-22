@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write apps/native/research/commerce/README.md
+/cross-plugin-composition-study:
+  en: e571f0a55486f442
+  zh: 2a1fa486002f9c7b
+/cross-plugin-composition-study/reproduction-and-scope:
+  en: 1aaef2f6b0325c32
+  zh: 951886e293d33f9f
+/cross-plugin-composition-study/findings:
+  en: ca68a261af5301f1
+  zh: 182778fdbe234d0a
+/cross-plugin-composition-study/inventory:
+  en: bc93a4637e016d33
+  zh: 3ff8ca9319c258fb
+/cross-plugin-composition-study/smallest-useful-iteration:
+  en: 7a5ad1f7a751eb3f
+  zh: 560c0fae6af53d94

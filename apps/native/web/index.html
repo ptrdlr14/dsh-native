@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cordis Native · 工作区</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/deepseek.svg" />
+    <link rel="icon" type="image/svg+xml" href="/assets/deepseek-dark.svg" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="/workspace.css" />
+  </head>
+  <body>
+    <div
+      role="status"
+      id="action-status"
+      style="position: fixed; bottom: 0; right: 16px; font-size: 12px; color: #a32b24; z-index: 1"
+    ></div>
+    <button id="shade" aria-label="收起导航"></button>
+    <button id="toggle-sidebar" aria-label="切换侧栏" title="切换侧栏 (⌘ B)"></button>
+    <main id="render-target" data-status="connecting">正在连接 Cordis…</main>
+    <details>
+      <summary aria-label="开发工具" title="开发工具"></summary>
+      <aside>
+        <a
+          id="open-inspector"
+          href="/inspector.html"
+          target="_blank"
+          rel="noopener"
+          style="color: #92bdff"
+          >运行时检查器 ↗</a
+        >
+        <a href="/architecture.html" style="color: #92bdff">项目架构与运行说明 ↗</a>
+        <div id="log"></div>
+        <div id="dom-tree"></div>
+      </aside>
+    </details>
+    <script type="module" src="/app-shell.ts"></script>
+  </body>
+</html>

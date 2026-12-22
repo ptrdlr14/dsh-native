@@ -1,0 +1,13 @@
+# Bilingual-pair consistency record for 07-module-ownership.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/semantic/audit/07-module-ownership.md
+/07-ownership-and-releaseability:
+  en: 76e8e1259603c16a
+  zh: 5eaac7ddd0bf51d5
+/07-ownership-and-releaseability/f8-the-worktree-is-not-self-contained:
+  en: 0eeea99cf9e8cac8
+  zh: 7003390650511530
+/07-ownership-and-releaseability/responsibility-split:
+  en: 04948b5e2dbef6f3
+  zh: 598b36d993a4595e

@@ -1,0 +1,124 @@
+{
+  "pure": {
+    "mutableFanout": [
+      {
+        "order": [
+          "mutate",
+          "observe"
+        ],
+        "seen": 2,
+        "error": false
+      },
+      {
+        "order": [
+          "observe",
+          "mutate"
+        ],
+        "seen": 1,
+        "error": false
+      }
+    ],
+    "threw": true,
+    "sibling": false,
+    "acceptsEmptyRecord": true,
+    "missingSibling": {
+      "demand": [
+        "[\"consumer@1\"]",
+        "[\"expensive@1\"]"
+      ],
+      "ran": [
+        "expensive"
+      ],
+      "blocked": [
+        "unavailable",
+        "required"
+      ]
+    }
+  },
+  "identity": {
+    "sameSerializationAfterKeyReorder": false,
+    "reorderedOperandsAccepted": true,
+    "repeatedMethod": false,
+    "sameNamedResults": false,
+    "sharedControlAfterPunctuationChange": false
+  },
+  "cordis": {
+    "separate": [
+      "B-start",
+      "A",
+      "B-end"
+    ],
+    "grouped": [
+      "B-start",
+      "B-end",
+      "A"
+    ]
+  },
+  "projection": {
+    "nodes": 12,
+    "links": 15,
+    "layouts": 48,
+    "replays": 384,
+    "checkedInputs": 1536,
+    "emptySelection": 48,
+    "orders": [
+      "read-0 > read-1 > read-2 > read-3",
+      "read-1 > read-0 > read-2 > read-3"
+    ],
+    "liveCases": 8
+  },
+  "consistency": {
+    "before": {
+      "weight": 3,
+      "summary": "运费 2000 分，预计 1 天"
+    },
+    "during": {
+      "weight": 3.25,
+      "summary": "运费 2300 分，预计 1 天"
+    },
+    "after": {
+      "weight": 4,
+      "summary": "运费 2300 分，预计 1 天"
+    },
+    "sameBinding": true
+  },
+  "rounding": {
+    "net": 0.466,
+    "wrap": 2534,
+    "quoted": {
+      "weight": 3.0000000000000004,
+      "summary": "运费 2300 分，预计 1 天"
+    },
+    "integerGrams": {
+      "weight": 3,
+      "totalYuan": 20
+    }
+  },
+  "cancellation": {
+    "settledAtNextTurn": false,
+    "outcome": "AbortError",
+    "calls": 1
+  },
+  "hybrid": {
+    "layoutAccepted": true,
+    "envelopeAccepted": false,
+    "missingPortConflicts": 1,
+    "adaptedConflicts": 0,
+    "save": "link",
+    "revision": 0,
+    "regeneratedId": true,
+    "whenTargetWasMissing": {
+      "stored": true,
+      "restoredConflicts": 1,
+      "hasConversion": false
+    }
+  },
+  "burst": {
+    "selections": 17,
+    "issued": 17,
+    "high": 17,
+    "done": 17,
+    "cleared": true,
+    "final": 20
+  }
+}

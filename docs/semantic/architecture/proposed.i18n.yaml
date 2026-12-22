@@ -1,0 +1,13 @@
+# Bilingual-pair consistency record for proposed.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/semantic/architecture/proposed.md
+/candidate-boundaries-for-the-fork:
+  en: ec3ff1eb68bcb02f
+  zh: 315c121ebb713fe8
+/candidate-boundaries-for-the-fork/dependency-direction:
+  en: 9110d955b6c23d22
+  zh: ccf363122b90d824
+/candidate-boundaries-for-the-fork/what-would-change-this-recommendation:
+  en: e7efd96bcb2c49fe
+  zh: f3098ee900e10cd5

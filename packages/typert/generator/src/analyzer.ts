@@ -8,6 +8,8 @@
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join, relative, resolve, sep } from 'node:path'
 import ts from 'typescript'
+import { remoteSemantic } from '@deepseek-ai/dsh-typert-protocol/remote-info'
+import type { RemoteSemantic } from '@deepseek-ai/dsh-typert-protocol'
 import { findBuildOutputLoads, findUnresolvedWorkspaceImports } from './build-output-guard.ts'
 import type { BuildOutputLoad, UnresolvedWorkspaceImport } from './build-output-guard.ts'
 import type {
@@ -44,6 +46,12 @@ import type {
   TypertFace,
   WorkspaceModel,
 } from './model.ts'
+
+type InvocationOptions = { readonly exportName?: string; readonly semantic?: RemoteSemantic }
+type InvocationMarker = InvocationOptions & (
+  | { readonly kind: 'direct'; readonly mode?: 'stream' }
+  | { readonly kind: 'context'; readonly context: string }
+)
 
 type WithoutId<T> = T extends { readonly id: TypeNodeId } ? Omit<T, 'id'> : never
 
@@ -1130,9 +1138,7 @@ class FaceAnalyzer {
     registration: PackageRegistration,
     binding: GatewayBinding,
     method: ts.MethodDeclaration,
-    invocation:
-      | { readonly kind: 'direct'; readonly exportName?: string; readonly mode?: 'stream' }
-      | { readonly kind: 'context'; readonly context: string; readonly exportName?: string },
+    invocation: InvocationMarker,
   ): InvocationModel {
     if (visibilityOf(method) !== 'public' || hasModifier(method, ts.SyntaxKind.StaticKeyword)) {
       this.fail(method, 'Remote decorators require a public instance method')
@@ -1263,6 +1269,14 @@ class FaceAnalyzer {
       }
     }
 
+    const resource = invocation.semantic?.resource
+    if (resource && (invocation.kind !== 'direct' || invocation.mode === 'stream' || wires.size || resource.observe === exportedMethod)) {
+      this.fail(method, 'Remote semantic.resource requires a parameterless direct unary read and a distinct observation method')
+    }
+    const selection = invocation.semantic?.selection
+    if (selection && !wires.has(selection.input)) {
+      this.fail(method, `Remote semantic.selection.input must name a wire parameter: ${selection.input}`)
+    }
     const mode = invocation.kind === 'direct' ? invocation.mode : undefined
     const { result: resultType, uplink: uplinkType } = this.remoteResultType(method, mode)
     const uplink: InvocationModel['uplink'] = uplinkType === undefined
@@ -1277,6 +1291,7 @@ class FaceAnalyzer {
       }
     return {
       ...documentation,
+      ...(invocation.semantic === undefined ? {} : { semantic: invocation.semantic }),
       id: `${registration.name}#${binding.namespace}/${exportedMethod}`,
       service: binding.service,
       namespace: binding.namespace,
@@ -1385,16 +1400,8 @@ class FaceAnalyzer {
     return { service, namespace, site }
   }
 
-  private remoteMarker(
-    member: ts.ClassElement,
-  ):
-    | { readonly kind: 'direct'; readonly exportName?: string; readonly mode?: 'stream' }
-    | { readonly kind: 'context'; readonly context: string; readonly exportName?: string }
-    | undefined {
-    let found:
-      | { readonly kind: 'direct'; readonly exportName?: string; readonly mode?: 'stream' }
-      | { readonly kind: 'context'; readonly context: string; readonly exportName?: string }
-      | undefined
+  private remoteMarker(member: ts.ClassElement): InvocationMarker | undefined {
+    let found: InvocationMarker | undefined
     for (const decorator of ts.canHaveDecorators(member) ? ts.getDecorators(member) ?? [] : []) {
       const expression = decorator.expression
       let marker: typeof found
@@ -1451,12 +1458,12 @@ class FaceAnalyzer {
   private remoteOptions(
     argument: ts.Expression,
     decorator: 'Remote' | 'RemoteScope',
-  ): { readonly exportName?: string; readonly mode?: 'stream' } {
+  ): InvocationOptions & { readonly mode?: 'stream' } {
     const requirement = decorator === 'Remote'
-      ? 'Remote() options require name, mode: "stream", or resources'
-      : 'RemoteScope() options require name or resources'
+      ? 'Remote() options require name, mode: "stream", resources, or semantic'
+      : 'RemoteScope() options require name, resources, or semantic'
     if (!ts.isObjectLiteralExpression(argument) || argument.properties.length === 0) this.fail(argument, requirement)
-    let options: { readonly exportName?: string; readonly mode?: 'stream' } = {}
+    let options: InvocationOptions & { readonly mode?: 'stream' } = {}
     for (const property of argument.properties) {
       if (!ts.isPropertyAssignment(property)) this.fail(property, `${decorator}() options must use named values`)
       const name = memberName(property.name)
@@ -1466,11 +1473,38 @@ class FaceAnalyzer {
         const value = stringLiteralValue(property.initializer)
         if (value === undefined || !isRemoteSegment(value)) this.fail(property, `${decorator}() name must be an endpoint segment`)
         options = { ...options, exportName: value }
+      } else if (name === 'semantic') {
+        if (options.semantic) this.fail(property, 'duplicate Remote semantic declaration')
+        const value = this.semanticLiteral(property.initializer)
+        try {
+          options = { ...options, semantic: remoteSemantic(value) }
+        } catch (error) {
+          this.fail(property, error instanceof Error ? error.message : 'invalid Remote semantic declaration')
+        }
       } else if (name !== 'resources') {
         this.fail(property, requirement)
       }
     }
     return options
+  }
+
+  /** Read only inert literal data. Do not evaluate decorators or imported values during generation. */
+  private semanticLiteral(node: ts.Expression, depth = 0): unknown {
+    const value = stringLiteralValue(node)
+    if (value !== undefined) return value
+    if (depth >= 2) this.fail(node, 'Remote semantic values must be string literals')
+    if (ts.isArrayLiteralExpression(node)) return node.elements.map(item => this.semanticLiteral(item, depth + 1))
+    if (!ts.isObjectLiteralExpression(node)) this.fail(node, 'Remote semantic requires literal data')
+    const fields = new Map<string, unknown>()
+    for (const property of node.properties) {
+      if (!ts.isPropertyAssignment(property) || !(ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))) {
+        this.fail(property, 'Remote semantic requires literal property names')
+      }
+      const key = property.name.text
+      if (fields.has(key)) this.fail(property, `duplicate Remote semantic property: ${key}`)
+      fields.set(key, this.semanticLiteral(property.initializer, depth + 1))
+    }
+    return Object.fromEntries(fields)
   }
 
   /**

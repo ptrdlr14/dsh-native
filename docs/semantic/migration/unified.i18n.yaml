@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for unified.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/semantic/migration/unified.md
+/first-composition-migration:
+  en: 3a51e8c5debb4b47
+  zh: e432eb39863ad0ba
+/first-composition-migration/calculate-shipping-from-a-list:
+  en: b9e808a9e7a76400
+  zh: a1fd23ca9d150b05
+/first-composition-migration/contracts-and-runtime-boundaries:
+  en: bd4263682f27ca05
+  zh: 0d10f168b55df04e
+/first-composition-migration/u7-verification:
+  en: 8def808e9bc8913f
+  zh: 007f3fbca11fa781

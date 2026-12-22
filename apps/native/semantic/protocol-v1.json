@@ -1,0 +1,82 @@
+{
+  "hello": {
+    "op": "hello",
+    "versions": [
+      2,
+      1
+    ],
+    "features": [
+      "plan.v1",
+      "future.v2",
+      "snapshot.v1"
+    ]
+  },
+  "ready": {
+    "type": "ready",
+    "protocol": 1,
+    "role": "desktop",
+    "features": [
+      "snapshot.v1",
+      "plan.v1"
+    ],
+    "limits": {
+      "frame": 65536,
+      "backlog": 1048576,
+      "inFlight": 32,
+      "observations": 64
+    }
+  },
+  "invalid": [
+    {
+      "op": "hello",
+      "versions": [
+        2
+      ]
+    },
+    {
+      "op": "hello",
+      "versions": [
+        true
+      ]
+    },
+    {
+      "op": "hello",
+      "role": "workspace"
+    },
+    {
+      "op": "hello",
+      "features": [
+        {}
+      ]
+    }
+  ],
+  "sequence": [
+    {
+      "type": "result",
+      "requestId": 1,
+      "ok": true,
+      "data": {
+        "subscription": "a",
+        "seq": 0,
+        "value": {
+          "revision": 1,
+          "entries": []
+        }
+      }
+    },
+    {
+      "type": "update",
+      "subscription": "a",
+      "seq": 1,
+      "value": {
+        "revision": 2,
+        "entries": []
+      }
+    },
+    {
+      "type": "end",
+      "subscription": "a",
+      "reason": "retired"
+    }
+  ]
+}

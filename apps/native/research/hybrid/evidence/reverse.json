@@ -1,0 +1,173 @@
+{
+  "goal": "左边浏览商品，右边显示选中商品详情，下方用现有表单计算寄送一件该商品（包括全部包装）的运费。让我选择配送方式与保价。",
+  "choices": [
+    {
+      "view": "V1",
+      "role": "form.v1",
+      "title": "单件商品列表",
+      "parameters": []
+    },
+    {
+      "view": "V2",
+      "role": "form.v1",
+      "title": "运费试算",
+      "parameters": [
+        {
+          "field": "I1",
+          "type": "boolean",
+          "meaning": "是否保价"
+        },
+        {
+          "field": "I2",
+          "type": "string",
+          "meaning": "配送方式",
+          "choices": [
+            "标准",
+            "加急"
+          ]
+        },
+        {
+          "field": "I3",
+          "type": "number",
+          "meaning": "包裹重量（公斤）"
+        }
+      ]
+    },
+    {
+      "view": "V3",
+      "role": "record.v1",
+      "title": "商品列表 · 记录详情"
+    },
+    {
+      "view": "V4",
+      "role": "collection.v1",
+      "title": "商品列表",
+      "selectedRow": [
+        {
+          "field": "O1",
+          "type": "number",
+          "meaning": "商品售价，人民币分"
+        },
+        {
+          "field": "O2",
+          "type": "number",
+          "meaning": "可售库存件数"
+        },
+        {
+          "field": "O3",
+          "type": "number",
+          "meaning": "此件商品寄送所需的全部包装材料总重，单位为克"
+        },
+        {
+          "field": "O4",
+          "type": "number",
+          "meaning": "单件商品净重，不含任何包装，单位为千克"
+        },
+        {
+          "field": "O5",
+          "type": "number",
+          "meaning": "商品资料修订号，资料修改时递增"
+        },
+        {
+          "field": "O6",
+          "type": "string",
+          "meaning": "商品名称"
+        },
+        {
+          "field": "O7",
+          "type": "string",
+          "meaning": "商品编号"
+        }
+      ]
+    }
+  ],
+  "answer": {
+    "title": "商品寄送运费试算工作台",
+    "left": "V4",
+    "right": "V3",
+    "bottom": "V2",
+    "target": "I3",
+    "terms": [
+      [
+        "O3",
+        0.001
+      ],
+      [
+        "O4",
+        1
+      ]
+    ],
+    "manual": [
+      "I1",
+      "I2"
+    ]
+  },
+  "plan": {
+    "layout": {
+      "id": "5a8da27e-f69d-4141-b00a-793f0b03b770",
+      "title": "商品寄送运费试算工作台",
+      "parts": [
+        {
+          "id": "resource:dsh-example-parcels#parcels/list",
+          "version": 1,
+          "instance": "51fa5f5b-ee70-473c-8dab-a1161fbb42ea",
+          "area": "left"
+        },
+        {
+          "id": "record:dsh-example-parcels#parcels/list",
+          "version": 1,
+          "instance": "f9a69ba4-96f0-4061-b2ed-c88f781b20e1",
+          "area": "right"
+        },
+        {
+          "id": "form:dsh-example-shipping#shipping/quote",
+          "version": 1,
+          "instance": "66098594-600b-4ad2-b51c-6b6eb8027016",
+          "area": "bottom"
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "node": "51fa5f5b-ee70-473c-8dab-a1161fbb42ea",
+            "port": "record"
+          },
+          "to": {
+            "node": "f9a69ba4-96f0-4061-b2ed-c88f781b20e1",
+            "port": "record"
+          },
+          "required": true
+        },
+        {
+          "from": {
+            "node": "51fa5f5b-ee70-473c-8dab-a1161fbb42ea",
+            "port": "record"
+          },
+          "to": {
+            "node": "66098594-600b-4ad2-b51c-6b6eb8027016",
+            "port": "record"
+          },
+          "required": true
+        }
+      ]
+    },
+    "source": "resource:dsh-example-parcels#parcels/list",
+    "target": "form:dsh-example-shipping#shipping/quote",
+    "field": "weight",
+    "terms": [
+      {
+        "key": "wrap",
+        "factor": 0.001
+      },
+      {
+        "key": "net",
+        "factor": 1
+      }
+    ],
+    "manual": [
+      "insured",
+      "speed"
+    ],
+    "fingerprint": "f65d199de3974c604561a892b5b27cec630158f6cd3a66c7770cfa3e23d2e585"
+  }
+}

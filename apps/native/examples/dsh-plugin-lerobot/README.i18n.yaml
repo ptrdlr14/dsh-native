@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write apps/native/examples/dsh-plugin-lerobot/README.md
+/lerobot-js-simulation-plugin:
+  en: 8fe82c45f0391ba6
+  zh: a9d2d523914acb1a
+/lerobot-js-simulation-plugin/two-devices-and-separate-clients:
+  en: 813d0918a90e58b0
+  zh: fcb0f1deb66c8890
+/lerobot-js-simulation-plugin/integration:
+  en: 85e4ba321618c343
+  zh: 3eb3e58049a62e02
+/lerobot-js-simulation-plugin/verification:
+  en: e7e380053791fe56
+  zh: cb5d7dbc77dbcd9f

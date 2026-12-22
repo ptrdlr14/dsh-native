@@ -300,6 +300,7 @@ export class FaceModelEmitter {
       `  service: ${quote(invocation.service)},`,
       ...(invocation.description === undefined ? [] : [`  description: ${quote(invocation.description)},`]),
     ]
+    if (invocation.semantic !== undefined) lines.push(`  semantic: ${JSON.stringify(invocation.semantic)},`)
     if (invocation.implementation !== undefined) {
       lines.push(`  implementation: ${quote(invocation.implementation)},`)
     }

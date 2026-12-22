@@ -8,6 +8,12 @@ Do not write the profile's `package.json` or `cordis.patch.yml`, create packages
 
 Read the applicable references and check the proposed or existing plugin against current APIs. Report design choices or findings. Do not write files, install bundles, or change profile state unless the user requests implementation.
 
+## Native Semantic bundles in a fork checkout
+
+For a request targeting Native Semantic, first confirm that the checkout has the native:kit script and that the target Host provides nativeKits and semanticActions. From that checkout, run `pnpm native:kit init ABSOLUTE_WORKSPACE_PATH/dsh-kit-count` to generate a DSH bundle, its Cordis patch and the counter example. Use the source checkout's `apps/native/kits/README.md` for the Native adapter. Keep the generated entry and put business declarations in host.mjs. The runtime exports the SemanticBundleFactory type. Leave out platform code when the automatic form is enough. A renderer cannot grant an action to a client.
+
+Run `pnpm native:kit check DIR` then `pnpm native:kit pack DIR` for the local archive. Follow the same installation approval rules. A standard DSH installation starts without client grants. Report the minimum grants the operator needs for this version and verify the selected Loader row separately from the authorized client catalog. Never read or request the management credential. Use the regular templates for other DSH hosts.
+
 ## Enable a shipped plugin
 
 A shipped bundle can resolve a plugin row and leave it `disabled`. The row id and its reason are in the shipped patch, `packages/bundle/*/cordis.patch.yml` in a source checkout. Write a workspace bundle whose patch overrides that row with `disabled: false` and inserts the Host rows it depends on; a source checkout's `apps/cli/config/examples/<feature>/cordis.yml` lists them for opt-in features. Packages shipped with dsh resolve from the dsh installation, so the bundle declares no dependencies on them. Install it with `install_bundle`.

@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write apps/native/research/natural/README.md
+/discover-cross-plugin-links-from-natural-language:
+  en: 33792146e5dc8dc4
+  zh: c48be558b1f01ed0
+/discover-cross-plugin-links-from-natural-language/design-a-form-in-chat:
+  en: f4eb00de0dbf50e2
+  zh: 6d3a1066a249c287
+/discover-cross-plugin-links-from-natural-language/discover-links-between-installed-packages:
+  en: 93f274ce61db1705
+  zh: af6e9410f237d4b8
+/discover-cross-plugin-links-from-natural-language/design-a-read-composition-in-natural-language:
+  en: 7eb0ff82b8483c85
+  zh: 353345bbe1864d97
+/discover-cross-plugin-links-from-natural-language/reproduce-the-earlier-numeric-matching-trial:
+  en: 9026aa9c513ecfbb
+  zh: 0d1b28f812ede75c
+/discover-cross-plugin-links-from-natural-language/try-it:
+  en: 2882e31df3b13bcc
+  zh: b5ecba6fc5e9df2c
+/discover-cross-plugin-links-from-natural-language/review-and-replay:
+  en: 61b40861c72eba42
+  zh: a02c3b1cd58b55cd
+/discover-cross-plugin-links-from-natural-language/method:
+  en: a4cb3f19a3468a14
+  zh: f6cd1566fc4f09fe
+/discover-cross-plugin-links-from-natural-language/execution-boundaries:
+  en: e15737633b3920ad
+  zh: f59cdd4463c95330

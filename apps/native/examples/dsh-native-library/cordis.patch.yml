@@ -1,0 +1,3 @@
+- insert:
+    - id: native-library-host
+      name: dsh-native-library

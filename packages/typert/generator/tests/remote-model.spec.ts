@@ -540,7 +540,7 @@ export type {`,
       name: 'an unknown Remote mode',
       mode: 'duplex',
       method: 'async *attach(agent: Agent, signal: AbortSignal): AsyncIterable<CreateGoalResult>',
-      message: 'Remote\\(\\) options require name, mode: "stream", or resources',
+      message: 'Remote\\(\\) options require name, mode: "stream", resources, or semantic',
     },
   ])('rejects $name', ({ mode, method, message }) => {
     const root = copyFixture()
@@ -703,17 +703,17 @@ export interface BoxPayload {
     {
       name: 'an unknown Remote option',
       decorator: '@Remote({ resources: {}, audit: true })\n  async create(',
-      message: 'Remote\\(\\) options require name, mode: "stream", or resources',
+      message: 'Remote\\(\\) options require name, mode: "stream", resources, or semantic',
     },
     {
       name: 'a stream option on a Remote Scope',
       decorator: "@RemoteScope('agent', { mode: 'stream' })\n  rename(",
-      message: 'RemoteScope\\(\\) options require name or resources',
+      message: 'RemoteScope\\(\\) options require name, resources, or semantic',
     },
     {
       name: 'empty Remote Scope options',
       decorator: "@RemoteScope('agent', {})\n  rename(",
-      message: 'RemoteScope\\(\\) options require name or resources',
+      message: 'RemoteScope\\(\\) options require name, resources, or semantic',
     },
     {
       name: 'a computed Remote Scope name',

@@ -26,6 +26,8 @@ kind: "package-group"
 
 | 包 | 角色 | ctx 键 |
 |---|---|---|
+| [`semantic-actions/`](semantic-actions/README.zh.md) | 将获准的 Typert 读取操作投影为交互契约 | `ctx.semanticActions` |
+| [`semantic-compositions/`](semantic-compositions/README.zh.md) | 保存和观察 Profile 布局 | `ctx.semanticCompositions` |
 | [`commands/`](commands/README.zh.md) | 让用户输入斜杠命令，直接针对 agent 执行，无需模型往返 | `ctx.commands` |
 | [`user-approval/`](user-approval/README.zh.md) | 向组合后的应答者征求一次性允许／拒绝决定；若未获得决定，则默认拒绝 | `ctx.approval` |
 | [`permission-presets/`](permission-presets/README.zh.md) | 把沙箱模式与审批策略捆绑为一个面向用户的权限选择器 | `ctx.permissionPresets` |

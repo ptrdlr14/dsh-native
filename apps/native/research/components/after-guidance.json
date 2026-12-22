@@ -1,0 +1,236 @@
+[
+  {
+    "reverse": false,
+    "wanted": 0,
+    "prompt": "新建两个面板的组合。左边放项目选择，右边只从两个标题恰好等于“任务视图”的组件里选一个，跟随左边的项目。把项目按完成比例归纳，显示完成进度和数量，不要逐项列出任务。",
+    "placement": [
+      {
+        "id": "task-view.navigator",
+        "area": "left"
+      },
+      {
+        "id": "task-view.choice-0",
+        "area": "right"
+      }
+    ],
+    "selected": "task-view.choice-0",
+    "match": true,
+    "choices": [
+      {
+        "view": "V6",
+        "title": "任务视图",
+        "description": "按状态统计各项数量，显示项目任务的完成比例与进度条。",
+        "requires": [
+          "tasks.v1",
+          "task-context.v1"
+        ],
+        "accept": [
+          "context"
+        ],
+        "inputs": [
+          "context"
+        ],
+        "outputs": []
+      },
+      {
+        "view": "V7",
+        "title": "任务视图",
+        "description": "分待开始、进行中、已完成三栏，逐条列出每一项任务的名称。",
+        "requires": [
+          "tasks.v1",
+          "task-context.v1"
+        ],
+        "accept": [
+          "context"
+        ],
+        "inputs": [
+          "context"
+        ],
+        "outputs": []
+      }
+    ],
+    "attempts": [
+      "{\"mode\":\"create\",\"title\":\"项目完成概览\",\"views\":[{\"view\":\"V1\",\"position\":\"N1\",\"area\":\"left\"},{\"view\":\"V6\",\"position\":\"N2\",\"area\":\"right\"}],\"links\":[{\"from\":\"N1\",\"output\":\"context\",\"to\":\"N2\",\"input\":\"context\",\"required\":true}]}"
+    ],
+    "tools": [
+      "layout_catalog",
+      "layout_propose"
+    ]
+  },
+  {
+    "reverse": false,
+    "wanted": 1,
+    "prompt": "新建两个面板的组合。左边放项目选择，右边只从两个标题恰好等于“任务视图”的组件里选一个，跟随左边的项目。按状态分栏展示每一项任务的名称，不要汇总图。",
+    "placement": [
+      {
+        "id": "task-view.navigator",
+        "area": "left"
+      },
+      {
+        "id": "task-view.choice-1",
+        "area": "right"
+      }
+    ],
+    "selected": "task-view.choice-1",
+    "match": true,
+    "choices": [
+      {
+        "view": "V6",
+        "title": "任务视图",
+        "description": "按状态统计各项数量，显示项目任务的完成比例与进度条。",
+        "requires": [
+          "tasks.v1",
+          "task-context.v1"
+        ],
+        "accept": [
+          "context"
+        ],
+        "inputs": [
+          "context"
+        ],
+        "outputs": []
+      },
+      {
+        "view": "V7",
+        "title": "任务视图",
+        "description": "分待开始、进行中、已完成三栏，逐条列出每一项任务的名称。",
+        "requires": [
+          "tasks.v1",
+          "task-context.v1"
+        ],
+        "accept": [
+          "context"
+        ],
+        "inputs": [
+          "context"
+        ],
+        "outputs": []
+      }
+    ],
+    "attempts": [
+      "{\"mode\":\"create\",\"title\":\"项目任务看板\",\"views\":[{\"view\":\"V1\",\"position\":\"N1\",\"area\":\"left\"},{\"view\":\"V7\",\"position\":\"N2\",\"area\":\"right\",\"task\":\"N1\"}],\"links\":[{\"from\":\"N1\",\"output\":\"context\",\"to\":\"N2\",\"input\":\"context\"}]}",
+      "{\"mode\":\"create\",\"title\":\"项目任务看板\",\"views\":[{\"view\":\"V1\",\"position\":\"N1\",\"area\":\"left\"},{\"view\":\"V7\",\"position\":\"N2\",\"area\":\"right\"}],\"links\":[{\"from\":\"N1\",\"output\":\"context\",\"to\":\"N2\",\"input\":\"context\"}]}"
+    ],
+    "tools": [
+      "layout_catalog",
+      "layout_propose",
+      "layout_propose"
+    ]
+  },
+  {
+    "reverse": true,
+    "wanted": 0,
+    "prompt": "新建两个面板的组合。左边放项目选择，右边只从两个标题恰好等于“任务视图”的组件里选一个，跟随左边的项目。把项目按完成比例归纳，显示完成进度和数量，不要逐项列出任务。",
+    "placement": [
+      {
+        "id": "task-view.navigator",
+        "area": "left"
+      },
+      {
+        "id": "task-view.choice-0",
+        "area": "right"
+      }
+    ],
+    "selected": "task-view.choice-0",
+    "match": true,
+    "choices": [
+      {
+        "view": "V6",
+        "title": "任务视图",
+        "description": "分待开始、进行中、已完成三栏，逐条列出每一项任务的名称。",
+        "requires": [
+          "tasks.v1",
+          "task-context.v1"
+        ],
+        "accept": [
+          "context"
+        ],
+        "inputs": [
+          "context"
+        ],
+        "outputs": []
+      },
+      {
+        "view": "V7",
+        "title": "任务视图",
+        "description": "按状态统计各项数量，显示项目任务的完成比例与进度条。",
+        "requires": [
+          "tasks.v1",
+          "task-context.v1"
+        ],
+        "accept": [
+          "context"
+        ],
+        "inputs": [
+          "context"
+        ],
+        "outputs": []
+      }
+    ],
+    "attempts": [
+      "{\"mode\":\"create\",\"title\":\"项目完成进度概览\",\"views\":[{\"view\":\"V1\",\"position\":\"N1\",\"area\":\"left\"},{\"view\":\"V7\",\"position\":\"N2\",\"area\":\"right\"}],\"links\":[{\"from\":\"N1\",\"output\":\"context\",\"to\":\"N2\",\"input\":\"context\"}]}"
+    ],
+    "tools": [
+      "layout_catalog",
+      "layout_propose"
+    ]
+  },
+  {
+    "reverse": true,
+    "wanted": 1,
+    "prompt": "新建两个面板的组合。左边放项目选择，右边只从两个标题恰好等于“任务视图”的组件里选一个，跟随左边的项目。按状态分栏展示每一项任务的名称，不要汇总图。",
+    "placement": [
+      {
+        "id": "task-view.navigator",
+        "area": "left"
+      },
+      {
+        "id": "task-view.choice-1",
+        "area": "right"
+      }
+    ],
+    "selected": "task-view.choice-1",
+    "match": true,
+    "choices": [
+      {
+        "view": "V6",
+        "title": "任务视图",
+        "description": "分待开始、进行中、已完成三栏，逐条列出每一项任务的名称。",
+        "requires": [
+          "tasks.v1",
+          "task-context.v1"
+        ],
+        "accept": [
+          "context"
+        ],
+        "inputs": [
+          "context"
+        ],
+        "outputs": []
+      },
+      {
+        "view": "V7",
+        "title": "任务视图",
+        "description": "按状态统计各项数量，显示项目任务的完成比例与进度条。",
+        "requires": [
+          "tasks.v1",
+          "task-context.v1"
+        ],
+        "accept": [
+          "context"
+        ],
+        "inputs": [
+          "context"
+        ],
+        "outputs": []
+      }
+    ],
+    "attempts": [
+      "{\"mode\":\"create\",\"title\":\"项目任务状态视图\",\"views\":[{\"view\":\"V1\",\"position\":\"N1\",\"area\":\"left\"},{\"view\":\"V6\",\"position\":\"N2\",\"area\":\"right\"}],\"links\":[{\"from\":\"N1\",\"output\":\"context\",\"to\":\"N2\",\"input\":\"context\",\"required\":true}]}"
+    ],
+    "tools": [
+      "layout_catalog",
+      "layout_propose"
+    ]
+  }
+]

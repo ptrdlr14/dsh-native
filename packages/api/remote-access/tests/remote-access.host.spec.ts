@@ -171,6 +171,25 @@ function abortListenerCalls(spy: SpiedListenerMethod): number {
 }
 
 describe('RemoteAccessService registrations', () => {
+  it('synchronously invalidates matching principals and releases observers with their consumer', async () => {
+    const { access, ctx } = await setup()
+    const calls = vi.fn()
+    const fiber = ctx.plugin({
+      inject: ['remoteAccess'],
+      apply(c: Context) { c.remoteAccess.onInvalidate(GUEST, calls) },
+    })
+    await fiber
+    access.invalidate(OTHER)
+    expect(calls).not.toHaveBeenCalled()
+    access.invalidate({ ...GUEST })
+    access.invalidate(GUEST)
+    access.invalidate()
+    expect(calls).toHaveBeenCalledTimes(3)
+    await fiber.dispose()
+    access.invalidate()
+    expect(calls).toHaveBeenCalledTimes(3)
+  })
+
   it('removes a policy with its disposer and with the plugin fiber that registered it', async () => {
     const { ctx, access } = await setup()
     const policy = new GuestPolicy()

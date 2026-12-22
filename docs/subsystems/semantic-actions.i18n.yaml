@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for semantic-actions.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/subsystems/semantic-actions.md
+/semantic-actions:
+  en: 2d8d1086319c1c50
+  zh: 5e865a12a8169e97
+/semantic-actions/remotetarget:
+  en: 45c24ad30f0946e0
+  zh: ff4d1986077a0465
+/semantic-actions/actionoffer:
+  en: 1a4d0a38a100b2b9
+  zh: 4dbc0d41412d755f
+/semantic-actions/resourceoffer:
+  en: a4d26d2981a0ec38
+  zh: 2be8e1becba87a18
+/semantic-actions/actionpanel:
+  en: f9a4b7e7412ca335
+  zh: 5eaa4e2341546d77
+/semantic-actions/semantic-sessions:
+  en: f03f4d75c5341a6c
+  zh: 9c943025e382a2de
+/semantic-actions/profile-layouts:
+  en: 7cd0f52019283e8d
+  zh: f3f3966148ee23a1
+/semantic-actions/actionhints:
+  en: fdc0e7b6aa477d30
+  zh: f884bf3de2b728f6

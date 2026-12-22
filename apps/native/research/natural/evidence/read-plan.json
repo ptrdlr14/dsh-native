@@ -1,0 +1,75 @@
+{
+  "format": "read-plan.v1",
+  "title": "配送联算",
+  "methods": [
+    "dsh-example-merchandise#merchandise/inspectItem",
+    "dsh-example-wrapping#wrapping/materials",
+    "dsh-example-shipping#shipping/quote",
+    "dsh-example-deliverypreview#deliveryPreview/preview"
+  ],
+  "fingerprint": "25907051742276722df51677757b0eafeb2ef8f31d29df622ffbd5de7b327ccb",
+  "fields": [
+    {
+      "label": "商品编号",
+      "targets": [
+        "dsh-example-merchandise#merchandise/inspectItem.input.sku",
+        "dsh-example-wrapping#wrapping/materials.input.sku"
+      ]
+    },
+    {
+      "label": "配送方式",
+      "targets": [
+        "dsh-example-shipping#shipping/quote.input.speed"
+      ]
+    },
+    {
+      "label": "是否保价",
+      "targets": [
+        "dsh-example-shipping#shipping/quote.input.insured"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "dsh-example-shipping#shipping/quote.input.weight",
+      "terms": [
+        {
+          "from": "dsh-example-merchandise#merchandise/inspectItem.output.weight",
+          "factor": 1
+        },
+        {
+          "from": "dsh-example-wrapping#wrapping/materials.output.weight",
+          "factor": 0.001
+        }
+      ]
+    },
+    {
+      "to": "dsh-example-deliverypreview#deliveryPreview/preview.input.fee",
+      "terms": [
+        {
+          "from": "dsh-example-shipping#shipping/quote.output.total",
+          "factor": 100
+        }
+      ]
+    },
+    {
+      "to": "dsh-example-deliverypreview#deliveryPreview/preview.input.days",
+      "terms": [
+        {
+          "from": "dsh-example-shipping#shipping/quote.output.days",
+          "factor": 1
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "label": "包裹总重（公斤）",
+      "from": "dsh-example-shipping#shipping/quote.input.weight"
+    },
+    {
+      "label": "配送预览",
+      "from": "dsh-example-deliverypreview#deliveryPreview/preview.output.summary"
+    }
+  ]
+}

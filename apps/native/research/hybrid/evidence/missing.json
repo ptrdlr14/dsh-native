@@ -1,0 +1,82 @@
+{
+  "goal": "左边浏览商品，右边显示选中商品详情，下方用现有表单计算寄送一件该商品（包括全部包装）的运费。让我选择配送方式与保价。",
+  "choices": [
+    {
+      "view": "V1",
+      "role": "collection.v1",
+      "title": "商品列表",
+      "selectedRow": [
+        {
+          "field": "O1",
+          "type": "string",
+          "meaning": "商品编号"
+        },
+        {
+          "field": "O2",
+          "type": "string",
+          "meaning": "商品名称"
+        },
+        {
+          "field": "O3",
+          "type": "number",
+          "meaning": "商品资料修订号，资料修改时递增"
+        },
+        {
+          "field": "O4",
+          "type": "number",
+          "meaning": "单件商品净重，不含任何包装，单位为千克"
+        },
+        {
+          "field": "O6",
+          "type": "number",
+          "meaning": "可售库存件数"
+        },
+        {
+          "field": "O7",
+          "type": "number",
+          "meaning": "商品售价，人民币分"
+        }
+      ]
+    },
+    {
+      "view": "V2",
+      "role": "record.v1",
+      "title": "商品列表 · 记录详情"
+    },
+    {
+      "view": "V3",
+      "role": "form.v1",
+      "title": "运费试算",
+      "parameters": [
+        {
+          "field": "I1",
+          "type": "number",
+          "meaning": "包裹重量（公斤）"
+        },
+        {
+          "field": "I2",
+          "type": "string",
+          "meaning": "配送方式",
+          "choices": [
+            "标准",
+            "加急"
+          ]
+        },
+        {
+          "field": "I3",
+          "type": "boolean",
+          "meaning": "是否保价"
+        }
+      ]
+    },
+    {
+      "view": "V4",
+      "role": "form.v1",
+      "title": "单件商品列表",
+      "parameters": []
+    }
+  ],
+  "answer": {
+    "ask": "每件商品的包装重量是多少千克？现有视图只有单件净重 O4（千克），没有包装重量，无法确定含包装的包裹重量 I1。"
+  }
+}

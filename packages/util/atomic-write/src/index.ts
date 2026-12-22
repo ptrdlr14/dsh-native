@@ -23,9 +23,10 @@ function isTransientWindowsRenameError(error: unknown): boolean {
 }
 
 /** Replace the target after bounded retries for transient Windows interference. */
-async function renameAtomicTemp(temp: string, filename: string): Promise<void> {
+async function renameAtomicTemp(temp: string, filename: string, beforeRename?: () => void): Promise<void> {
   let delay = WINDOWS_RENAME_RETRY_INITIAL_MS
   for (let retries = 0;; retries += 1) {
+    beforeRename?.()
     try {
       await rename(temp, filename)
       return
@@ -54,6 +55,8 @@ export interface WriteFileAtomicOptions {
    * default — pass `0o700` when the tree holds user-private data.
    */
   dirMode?: number
+  /** Synchronous commit guard. Throw to discard the staged file before any rename attempt, including retries. */
+  beforeRename?: () => void
 }
 
 /**
@@ -82,7 +85,7 @@ export async function writeFileAtomic(filename: string, content: string | Uint8A
   const temp = `${filename}.${randomBytes(6).toString('hex')}.tmp`
   try {
     await writeFile(temp, content, { mode: options.mode, flag: 'wx' })
-    await renameAtomicTemp(temp, filename)
+    await renameAtomicTemp(temp, filename, options.beforeRename)
   } catch (error) {
     await rm(temp, { force: true })
     throw error

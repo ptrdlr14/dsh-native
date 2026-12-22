@@ -29,6 +29,11 @@ describe('viewer endpoint classification', () => {
 })
 
 describe('owner-only namespaces', () => {
+  it('keeps preset snapshots and their live stream under the same owner-only policy', () => {
+    expect(VIEWER_ENDPOINT_CLASSES['agentPresets/list']).toBe('owner-only')
+    expect(VIEWER_ENDPOINT_CLASSES['agentPresets/watch']).toBe('owner-only')
+  })
+
   it('classifies every permission preset endpoint, read or write, as owner-only', () => {
     const presets = Object.entries(VIEWER_ENDPOINT_CLASSES)
       .filter(([endpoint]) => endpoint.startsWith('permissionPresets/'))

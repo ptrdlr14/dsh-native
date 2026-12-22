@@ -240,6 +240,7 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'web/listProviders': 'owner-only', // owner web search and fetch settings
   'agentPresets/composed': 'owner-only', // owner agent presets
   'agentPresets/list': 'owner-only', // owner agent presets
+  'agentPresets/watch': 'owner-only', // same roster as agentPresets/list
   'agentPresets/read': 'owner-only', // owner agent presets
   'agentPresets/select': 'owner-only', // owner agent presets
   'agentTeams/setEnabled': 'owner-only', // owner Team mode

@@ -1,0 +1,86 @@
+{
+  "layout": {
+    "id": "6fb58adb-aec9-4781-aafb-5b6ff5733425",
+    "title": "项目管理工作台",
+    "parts": [
+      {
+        "id": "task-view.navigator",
+        "version": 1,
+        "instance": "b642326e-e219-4109-bac6-f1c3e7571141",
+        "area": "left"
+      },
+      {
+        "id": "task-view.kanban",
+        "version": 1,
+        "instance": "fc141d3f-65a8-4229-bb25-4c9c6134c046",
+        "area": "right"
+      },
+      {
+        "id": "task-view.statistics",
+        "version": 1,
+        "instance": "497dcfc9-9bfb-4e33-9925-013267e48810",
+        "area": "bottom"
+      }
+    ],
+    "links": [
+      {
+        "from": {
+          "node": "b642326e-e219-4109-bac6-f1c3e7571141",
+          "port": "context"
+        },
+        "to": {
+          "node": "fc141d3f-65a8-4229-bb25-4c9c6134c046",
+          "port": "context"
+        }
+      },
+      {
+        "from": {
+          "node": "b642326e-e219-4109-bac6-f1c3e7571141",
+          "port": "context"
+        },
+        "to": {
+          "node": "497dcfc9-9bfb-4e33-9925-013267e48810",
+          "port": "context"
+        }
+      }
+    ]
+  },
+  "definitions": [],
+  "tool": {
+    "mode": "create",
+    "title": "项目管理工作台",
+    "views": [
+      {
+        "view": "V1",
+        "position": "N1",
+        "area": "left"
+      },
+      {
+        "view": "V3",
+        "position": "N2",
+        "area": "right"
+      },
+      {
+        "view": "V2",
+        "position": "N3",
+        "area": "bottom"
+      }
+    ],
+    "links": [
+      {
+        "from": "N1",
+        "output": "context",
+        "to": "N2",
+        "input": "context",
+        "required": false
+      },
+      {
+        "from": "N1",
+        "output": "context",
+        "to": "N3",
+        "input": "context",
+        "required": false
+      }
+    ]
+  }
+}

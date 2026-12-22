@@ -1,5 +1,10 @@
 import { expect, it } from 'vitest'
-import { actionCardFences } from '../src/fence.ts'
+import { actionCardFences, withoutActionCards } from '../src/fence.ts'
+
+it('hides proposals including unclosed tails but keeps fenced examples', () => {
+  const sample = '~~~~md\n```action-card\nexample\n```\n~~~~'
+  expect(withoutActionCards(sample + '\n- ```action-card\n  {}\n  ```\nend\n~~~Action-Card\n{')).toBe(sample + '\nend')
+})
 
 it('reads top-level action-card fences of either marker in text order, matching the language as the Chat client does', () => {
   expect(actionCardFences('Answer.\n\n```action-card\n{"a":1}\n```\n')).toEqual(['{"a":1}'])

@@ -186,10 +186,16 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         returns: 'Display metadata and loading diagnostics.',
       },
       {
-        signature: '@Remote(\'list\') async remoteExportList(): Promise<AgentPresetRoster>',
+        signature: '@Remote({ name: \'list\', semantic: { title: \'Agent 预设列表\', implements: [\'agent-preset.list.v1\'], resource: { kind: \'agent-preset.roster.v1\', collection: \'presets\', key: \'id\', label: \'name\', observe: \'watch\' }, fields: { id: \'预设 ID\', name: \'名称\', description: \'说明\', isDefault: \'默认预设\', broken: \'异常\' }, }, }) async remoteExportList(): Promise<AgentPresetRoster>',
         description: 'Read the selection roster.',
         parameters: [],
         returns: 'Current presets, each marked when it is the default.',
+      },
+      {
+        signature: '@Remote({ name: \'watch\', mode: \'stream\' }) async *watchRoster(signal: AbortSignal): AsyncIterable<AgentPresetRoster>',
+        description: 'Observe the current roster, then replacements on registration, withdrawal or default changes. A change while a diagnostic is pending invalidates that read before publication.',
+        parameters: [{ name: 'signal', description: 'the observing caller\'s cancellation signal.' }],
+        returns: 'complete rosters. Consecutive changes may coalesce.',
       },
       {
         signature: 'async resolve(id?: string): Promise<AgentPreset>',
@@ -199,7 +205,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         throws: ['RemoteError `agent-preset/no-default` when `id` is omitted and no default is configured.'],
       },
       {
-        signature: '@Remote(\'read\') readDocument(agentPreset: string): Promise<AgentPresetDocument>',
+        signature: '@Remote({ name: \'read\', semantic: { title: \'Agent 预设文档\', implements: [\'agent-preset.read.v1\'], fields: { agentPreset: \'预设 ID\', name: \'名称\', description: \'说明\', content: \'声明内容\' }, selection: { from: \'@deepseek-ai/dsh-agent-preset-registry#agentPresets/list\', relation: \'detail\', collection: \'presets\', value: \'id\', label: \'name\', input: \'agentPreset\', }, }, }) readDocument(agentPreset: string): Promise<AgentPresetDocument>',
         description: 'Read one declaration\'s child plugin list as YAML, for viewing only.',
         parameters: [{ name: 'agentPreset', description: 'Preset identity.' }],
         returns: 'The declared composition beside its published metadata.',
@@ -4096,6 +4102,12 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         throws: ['Error when `kind` already has a policy.'],
       },
       {
+        signature: 'onInvalidate(principal: Principal, listener: () => void): () => Promise<void>',
+        description: 'Recheck live Host bindings synchronously, even when opposing permission changes would coalesce into one unchanged snapshot on the wire.',
+        parameters: [{ name: 'principal', description: 'the identity whose changes should trigger a check.' }, { name: 'listener', description: 'synchronous invalidation callback, owned by the consumer.' }],
+        returns: 'disposer removing only this listener.',
+      },
+      {
         signature: 'invalidate(principal?: Principal): void',
         description: 'Report that the bindings or condition answers for `principal` may have changed. Business packages call this on every grant, revocation, mode change, and expiry; open snapshots re-push, and the next failure of each policy is logged again.',
         parameters: [{ name: 'principal', description: 'affected principal; omitted for every principal.' }],
@@ -4338,6 +4350,73 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Update or delete one task and record the acting Agent\'s Session as involved; the Remote form omits that Session.\n\nAn update applies every patch field in one write and recomputes the next occurrence when the rule changes or the task resumes. A supplied `expectedUpdatedAt` that differs from the stored value returns `schedule_conflict`.',
         parameters: [{ name: 'request', description: 'Task identity and one update or delete operation.' }, { name: 'actorSessionId', description: 'Session of the acting Agent, or undefined for a human caller.' }, { name: 'signal', description: 'Cancellation checked before the durable write begins, including after FIFO waits.' }],
         returns: 'The updated task, the deletion outcome, or a non-mutating miss or conflict.',
+      },
+    ],
+  },
+  {
+    key: 'semanticActions',
+    summary: 'A live view over Typert.',
+    description: 'A live view over Typert. No endpoint table or independent operation handlers.',
+    methods: [
+      {
+        signature: 'readonly extensions: Extensions = new Extensions(() => { this.changed() })',
+        description: 'Caller-owned definitions, projected only for sessions that explicitly admit them.',
+        parameters: [],
+      },
+      {
+        signature: 'annotate(id: string, hints: ActionHints): () => Promise<void>',
+        description: 'Add a reversible presentation to a generated method ID. Last registration wins. Removing it reveals the preceding hints or the generated metadata.',
+        parameters: [{ name: 'id', description: 'package-qualified Typert method ID.' }, { name: 'hints', description: 'data only. This cannot publish an endpoint or change its schema.' }],
+        returns: 'caller-owned disposer.',
+      },
+      {
+        signature: 'subscribe(listener: () => void): () => Promise<void>',
+        description: 'Observe catalog dependencies. Re-read with the current grant on every change.',
+        parameters: [{ name: 'listener', description: 'synchronous notification for the owning composition.' }],
+        returns: 'caller-owned disposer.',
+      },
+      {
+        signature: 'panels(offer: ActionOffer, formTitle?: string): ActionPanel[]',
+        description: 'Derive declarative panels from one authorized read without executing it. Keep the original offer for observation and invocation. An omitted form title opts out of adding a separate read form.',
+        parameters: [{ name: 'offer', description: 'a current offer issued for the consuming Peer.' }, { name: 'formTitle', description: 'localized label for an explicitly offered form.' }],
+        returns: 'collection and form descriptions without executable references.',
+      },
+      {
+        signature: 'list(peer: PeerScope, published: ReadonlySet<string>, target?: RemoteTarget): ActionOffer[]',
+        description: 'Select direct JSON unary methods with lossless input and output projections.',
+        parameters: [{ name: 'peer', description: 'actual caller with a grant on the target resource.' }, { name: 'published', description: 'exact generated method IDs chosen by trusted host policy.' }, { name: 'target', description: 'optional live resource for a single Host-bound lookup.' }],
+        returns: 'live offers with only client-supplied fields in their input schema.',
+      },
+    ],
+  },
+  {
+    key: 'semanticCompositions',
+    summary: 'One store for a trusted Host\'s flat and recursive definitions.',
+    description: 'One store for a trusted Host\'s flat and recursive definitions.',
+    methods: [
+      {
+        signature: 'list(space: CompositionSpace): CompositionSnapshot',
+        description: 'Read a detached snapshot. A missing provider never deletes its definitions.',
+        parameters: [{ name: 'space', description: 'profile collection.' }],
+        returns: 'the current file revision and layouts.',
+      },
+      {
+        signature: 'subscribe(listener: (space: CompositionSpace) => void): () => Promise<void>',
+        description: 'Subscribe before reading the baseline. Read again on invalidation.',
+        parameters: [{ name: 'listener', description: 'receives the changed collection after publication.' }],
+        returns: 'a disposer owned by the calling Fiber.',
+      },
+      {
+        signature: 'async save(space: CompositionSpace, input: unknown, resolve: CompositionResolver, signal: AbortSignal): Promise<CompositionResult>',
+        description: 'Create or replace a definition under an optimistic file revision.',
+        parameters: [{ name: 'space', description: 'target collection.' }, { name: 'input', description: 'strict declaration with revision and optional existing ID.' }, { name: 'resolve', description: 'synchronous lookup in the caller\'s current catalog.' }, { name: 'signal', description: 'caller authorization and operation lifetime.' }],
+        returns: 'the new ID and revision or a refusal with no write.',
+      },
+      {
+        signature: 'async remove(space: CompositionSpace, input: unknown, signal: AbortSignal): Promise<CompositionResult>',
+        description: 'Delete an unreferenced definition.',
+        parameters: [{ name: 'space', description: 'target collection.' }, { name: 'input', description: 'existing ID and current revision.' }, { name: 'signal', description: 'caller authorization and operation lifetime.' }],
+        returns: 'the new revision or a refusal.',
       },
     ],
   },
@@ -7577,6 +7656,18 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface ActionCardView {\n    readonly proposals: Readonly<Record<string, ActionCardProposal>>;\n    readonly decisions: Readonly<Record<string, ActionCardDecision>>;\n}',
   },
   {
+    name: 'ActionHints',
+    declaration: 'export interface ActionHints {\n    readonly title: string;\n    readonly fields?: Readonly<Record<string, string>>;\n    readonly selection?: RemoteSelection;\n}',
+  },
+  {
+    name: 'ActionOffer',
+    declaration: 'export interface ActionOffer {\n    readonly id: string;\n    readonly endpoint: string;\n    readonly title: string;\n    readonly description: string;\n    readonly input: Readonly<Record<string, unknown>>;\n    readonly output: Readonly<Record<string, unknown>>;\n    readonly hints?: ActionHints;\n    readonly traits: readonly string[];\n    readonly resource?: ResourceOffer;\n    readonly origin: \'generated\' | \'authored\' | \'overlay\';\n    current(): boolean;\n    invoke(args: Readonly<Record<string, unknown>>, signal: AbortSignal): Promise<unknown>;\n}',
+  },
+  {
+    name: 'ActionPanel',
+    declaration: 'export interface ActionPanel {\n    readonly id: string;\n    readonly title: string;\n    readonly version: number;\n    readonly contract: {\n        readonly implements: readonly string[];\n        readonly view?: {\n            readonly renderer: string;\n            readonly order: number;\n            readonly requires: readonly string[];\n            readonly method: string;\n            readonly input: ActionOffer[\'input\'];\n            readonly controls?: ReturnType<typeof scalarFields>;\n            readonly output: ActionOffer[\'output\'];\n            readonly fields: Readonly<Record<string, string>>;\n        };\n        readonly resource?: ResourceOffer[\'spec\'];\n        readonly origin?: ActionOffer[\'origin\'];\n        readonly method?: string;\n        readonly output?: ActionOffer[\'output\'];\n        readonly fields?: Readonly<Record<string, string>>;\n    };\n}',
+  },
+  {
     name: 'AdapterRegistrationHandle',
     declaration: 'export interface AdapterRegistrationHandle {\n    (): void;\n    replace(providers: string[]): void;\n}',
   },
@@ -8221,8 +8312,28 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type CompactionTrigger = \'pressure\' | \'context-overflow\';',
   },
   {
+    name: 'CompositionDefinition',
+    declaration: 'export type CompositionDefinition = z.infer<typeof savedLayout>;',
+  },
+  {
+    name: 'CompositionResolver',
+    declaration: 'export type CompositionResolver = (part: ViewReference) => ViewSpec | undefined;',
+  },
+  {
+    name: 'CompositionResult',
+    declaration: 'export type CompositionResult = {\n    revision: number;\n    id?: string;\n} | {\n    accepted: false;\n    reason: string;\n};',
+  },
+  {
     name: 'CompositionRowEnablement',
     declaration: 'export type CompositionRowEnablement = boolean | \'conditional\';',
+  },
+  {
+    name: 'CompositionSnapshot',
+    declaration: 'export type CompositionSnapshot = {\n    revision: number;\n    layouts: CompositionDefinition[];\n};',
+  },
+  {
+    name: 'CompositionSpace',
+    declaration: 'export type CompositionSpace = \'composition\' | \'task-layout\';',
   },
   {
     name: 'ComputerUseProviderName',
@@ -9087,6 +9198,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ExecutionEnvironmentSnapshot',
     declaration: 'export interface ExecutionEnvironmentSnapshot {\n    readonly shellImpl?: ShellImplementation;\n    readonly shellVersion?: string;\n    readonly sandboxMode?: SandboxMode;\n    readonly sandboxRunner?: SandboxRunner;\n    readonly sandboxEnforcement?: SandboxEnforcement;\n}',
+  },
+  {
+    name: 'Extensions',
+    declaration: 'export class Extensions {\n    constructor(private readonly changed: () => void);\n    publish(ctx: Context, definition: SemanticExtension): (scope?: \'snapshot\') => void;\n    *sources(peer: PeerScope, grants: Pick<ReadonlySet<SemanticExtension>, \'has\'>): Iterable<SemanticContribution>;\n}',
   },
   {
     name: 'FeedbackCategory',
@@ -10213,8 +10328,12 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type InstallSpecKind = \'registry\' | \'path\' | \'git\' | \'tarball\';',
   },
   {
+    name: 'Instrument',
+    declaration: 'export interface Instrument {\n    readonly kind: \'measurements\' | \'ranges\' | \'sequence\' | \'playback\';\n    readonly read: ViewReference;\n    readonly command?: ViewReference;\n    readonly dimensions: string;\n    readonly values: string;\n    readonly series: string;\n    readonly revision: string;\n    readonly active: string;\n    readonly controls?: Readonly<Partial<Record<\'adjust\' | \'preset\' | \'record\' | \'recall\' | \'remove\' | \'play\' | \'stop\' | \'acquire\' | \'release\', string>>>;\n    readonly presets?: readonly {\n        readonly name: string;\n        readonly title: string;\n    }[];\n}',
+  },
+  {
     name: 'InvocationDescriptor',
-    declaration: 'export interface InvocationDescriptor {\n    readonly id: string;\n    readonly service: string;\n    readonly namespace: string;\n    readonly method: string;\n    readonly implementation?: string;\n    readonly mode?: \'stream\';\n    readonly invocation: {\n        readonly kind: \'direct\';\n    } | {\n        readonly kind: \'context\';\n        readonly context: string;\n        readonly wire: string;\n        readonly codec: TypertCodec;\n    };\n    readonly scope?: {\n        readonly context: string;\n        readonly wire: string;\n    };\n    readonly parameters: readonly InvocationParameterDescriptor[];\n    readonly uplink?: {\n        readonly codec: TypertCodec;\n    };\n    readonly cancellation?: {\n        readonly parameter: \'signal\';\n    };\n    readonly result: TypertCodec;\n    readonly description?: string;\n    readonly sourceLocation?: InvocationSourceLocation;\n}',
+    declaration: 'export interface InvocationDescriptor {\n    readonly semantic?: RemoteSemantic;\n    readonly id: string;\n    readonly service: string;\n    readonly namespace: string;\n    readonly method: string;\n    readonly implementation?: string;\n    readonly mode?: \'stream\';\n    readonly invocation: {\n        readonly kind: \'direct\';\n    } | {\n        readonly kind: \'context\';\n        readonly context: string;\n        readonly wire: string;\n        readonly codec: TypertCodec;\n    };\n    readonly scope?: {\n        readonly context: string;\n        readonly wire: string;\n    };\n    readonly parameters: readonly InvocationParameterDescriptor[];\n    readonly uplink?: {\n        readonly codec: TypertCodec;\n    };\n    readonly cancellation?: {\n        readonly parameter: \'signal\';\n    };\n    readonly result: TypertCodec;\n    readonly description?: string;\n    readonly sourceLocation?: InvocationSourceLocation;\n}',
   },
   {
     name: 'InvocationParameterDescriptor',
@@ -11269,6 +11388,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type PluginVersionList = {\n    readonly status: \'listed\';\n    readonly installed: string;\n    readonly registry: Registry;\n    readonly attempts: readonly RegistryAttempt[];\n    readonly versions: readonly PluginVersion[];\n    readonly omitted: number;\n} | {\n    readonly status: \'refused\';\n    readonly problem: \'not-updatable\' | \'not-found\' | \'network\' | \'unknown\';\n    readonly reason: string;\n    readonly attempts: readonly RegistryAttempt[];\n};',
   },
   {
+    name: 'Port',
+    declaration: 'export interface Port {\n    readonly type: string;\n    readonly source?: string;\n    readonly required?: boolean;\n    readonly representation?: \'number\' | \'string\' | \'boolean\' | \'integer\' | \'resource\' | \'json\';\n}',
+  },
+  {
     name: 'PostToolDecision',
     declaration: 'export type PostToolDecision = {\n    kind: \'accept\';\n    content?: ContentBlock[];\n    value?: never;\n    additionalContexts?: UserMessage[];\n} | {\n    kind: \'accept\';\n    value: JsonValue;\n    content?: never;\n    additionalContexts?: UserMessage[];\n} | {\n    kind: \'block\';\n    feedback: ContentBlock[];\n    info?: ToolErrorInfo;\n    additionalContexts?: UserMessage[];\n};',
   },
@@ -11669,8 +11792,24 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface RemoteLoginTicket {\n    readonly id: RemoteLoginId;\n    readonly url: string;\n    readonly lifetimeMs: number;\n}',
   },
   {
+    name: 'RemoteResource',
+    declaration: 'export interface RemoteResource {\n    readonly kind: string;\n    readonly collection: string;\n    readonly key: string;\n    readonly label: string;\n    readonly observe: string;\n}',
+  },
+  {
+    name: 'RemoteSelection',
+    declaration: 'export interface RemoteSelection {\n    readonly relation?: string;\n    readonly from: string;\n    readonly collection: string;\n    readonly value: string;\n    readonly label: string;\n    readonly input: string;\n}',
+  },
+  {
+    name: 'RemoteSemantic',
+    declaration: 'export interface RemoteSemantic {\n    readonly title?: string;\n    readonly implements?: readonly string[];\n    readonly fields?: Readonly<Record<string, string>>;\n    readonly selection?: RemoteSelection;\n    readonly resource?: RemoteResource;\n}',
+  },
+  {
     name: 'RemoteStream',
     declaration: 'export type RemoteStream<Out, In = never> = AsyncIterable<Out> & {\n    readonly [STREAM_UPLINK]?: In;\n};',
+  },
+  {
+    name: 'RemoteTarget',
+    declaration: 'export interface RemoteTarget {\n    readonly subject: string;\n    readonly resource: Exclude<RemoteAccessResource, {\n        kind: \'global\';\n    }>;\n    readonly identity: object;\n    current(): boolean;\n}',
   },
   {
     name: 'RemoteUplinkWindow',
@@ -11743,6 +11882,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ResolvedSubagentStartRequest',
     declaration: 'export interface ResolvedSubagentStartRequest extends SubagentStartRequest {\n    readonly cwd: string;\n}',
+  },
+  {
+    name: 'ResourceOffer',
+    declaration: 'export interface ResourceOffer {\n    readonly spec: RemoteResource;\n    current(): boolean;\n    relation(target: ActionOffer): ResourceRelation | undefined;\n    observe(signal: AbortSignal): AsyncIterable<unknown>;\n}',
+  },
+  {
+    name: 'ResourceRelation',
+    declaration: 'export interface ResourceRelation {\n    readonly name: string;\n    readonly target: string;\n    readonly field: string;\n    readonly input: string;\n}',
   },
   {
     name: 'RestartReason',
@@ -11975,6 +12122,22 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'SegmentRequest',
     declaration: 'export interface SegmentRequest extends ReadingTarget, ReadingSegment {\n    readonly seq: number;\n    readonly voice: string;\n}',
+  },
+  {
+    name: 'SemanticContribution',
+    declaration: 'export interface SemanticContribution extends ViewReference {\n    readonly subject: string;\n    readonly sessionId?: string;\n    readonly title: string;\n    readonly access: string;\n    readonly relation: string;\n    readonly owner: string;\n    readonly fiber: number | null;\n    readonly contract: {\n        readonly implements: readonly string[];\n        readonly view?: ViewSpec;\n        readonly resource?: {\n            readonly kind: string;\n        };\n    };\n    readonly identity: object;\n    readonly handler?: object;\n    current(): boolean;\n    read?(): unknown;\n    onSnapshot?(refresh: () => void, lifetime: AbortSignal): void;\n    readonly guarded?: boolean;\n    invoke?(input: unknown, signal: AbortSignal, resolve: (part: ViewReference) => ViewSpec | undefined, operation: SemanticOperation): Promise<SemanticResult>;\n}',
+  },
+  {
+    name: 'SemanticExtension',
+    declaration: 'export interface SemanticExtension {\n    readonly id: string;\n    readonly version: number;\n    readonly protocol: 1;\n    readonly title: string;\n    readonly contract: SemanticContribution[\'contract\'] & Readonly<Record<string, unknown>>;\n    readonly read?: () => unknown;\n    readonly invoke?: NonNullable<SemanticContribution[\'invoke\']>;\n    readonly guarded?: boolean;\n    visible(peer: PeerScope): boolean;\n}',
+  },
+  {
+    name: 'SemanticOperation',
+    declaration: 'export interface SemanticOperation {\n    commit<T>(write: () => T): T;\n}',
+  },
+  {
+    name: 'SemanticResult',
+    declaration: 'export type SemanticResult = {\n    ok: true;\n    data: unknown;\n} | {\n    ok: false;\n    error: string;\n};',
   },
   {
     name: 'SerializedElement',
@@ -14039,6 +14202,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ViewerPluginPolicy',
     declaration: 'export interface ViewerPluginPolicy {\n    readonly plugin: string;\n    readonly mode: \'all\' | \'none\' | \'selected\';\n    readonly endpoints?: readonly string[];\n}',
+  },
+  {
+    name: 'ViewReference',
+    declaration: 'export interface ViewReference {\n    readonly id: string;\n    readonly version: number;\n}',
+  },
+  {
+    name: 'ViewSpec',
+    declaration: 'export interface ViewSpec {\n    readonly description?: string;\n    readonly derived?: boolean;\n    readonly inputs?: Readonly<Record<string, Port>>;\n    readonly outputs?: Readonly<Record<string, Port>>;\n    readonly renderer: string;\n    readonly input?: {\n        readonly properties?: Readonly<Record<string, {\n            readonly type?: string;\n        }>>;\n    };\n    readonly output?: unknown;\n    readonly recordKey?: string | undefined;\n    readonly rowFields?: Readonly<Record<string, {\n        readonly type?: string;\n    }>> | undefined;\n    readonly entry?: {\n        readonly key: string;\n        readonly title: string;\n        readonly intent?: string;\n    };\n    readonly instrument?: Instrument;\n    readonly order: number;\n    readonly requires: readonly string[];\n    readonly source?: string;\n    readonly publish?: string;\n    readonly accept?: readonly string[];\n}',
   },
   {
     name: 'VoiceSelection',

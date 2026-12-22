@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cordis Inspector · 运行时检查器</title>
+    <link rel="stylesheet" href="/inspector.css" />
+    <script type="module" src="/inspector.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="brand">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" fill="#126653" rx="9" />
+            <path
+              d="M21 9a9 9 0 1 0 0 14"
+              fill="none"
+              stroke="white"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <circle cx="19" cy="16" r="3" fill="#8bf6bf" /></svg
+          >Cordis <span>Inspector</span>
+        </div>
+        <nav aria-label="视图">
+          <button data-tab="pages">页面检查</button><button data-tab="plugins">插件依赖</button
+          ><button data-tab="actions">动作目录</button><button data-tab="events">生命周期</button>
+        </nav>
+        <div class="tools">
+          <span id="signal" role="status">正在连接</span><button id="pause">暂停</button
+          ><a href="/" target="_blank" rel="noopener">打开应用 ↗</a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div id="summary"></div>
+      <div id="clients"></div>
+      <div id="workspace" aria-label="检查内容"></div>
+      <footer>
+        <span id="foot">等待宿主快照…</span
+        ><span
+          >只读检查 · 不采集消息或草稿正文　<a href="/architecture.html" target="_blank" rel="noopener"
+            >架构导读 ↗</a
+          ></span
+        >
+      </footer>
+    </main>
+  </body>
+</html>

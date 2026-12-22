@@ -1,0 +1,10 @@
+# Bilingual-pair consistency record for current.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/semantic/architecture/current.md
+/current-system:
+  en: a3fe937fb421dd7d
+  zh: 1906b3c30a87c3e4
+/current-system/data-and-authority:
+  en: a5342c30e7bc76e7
+  zh: 30da6be3bd52c611

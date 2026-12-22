@@ -50,8 +50,24 @@ function opened(line: string): OpenFence | undefined {
  */
 export function actionCardFences(text: string): string[] {
   const found: string[] = []
+  scan(text, found)
+  return found
+}
+
+/** Hide proposal blocks in a plain assistant transcript while preserving unrelated code.
+ * @param text - a single assistant text block.
+ * @returns the text outside action card fences.
+ */
+export function withoutActionCards(text: string): string {
+  const visible: string[] = []
+  scan(text, [], visible)
+  return visible.join('\n')
+}
+
+function scan(text: string, found: string[], visible?: string[]): void {
   let fence: OpenFence | undefined
   for (const line of text.split(/\r?\n/u)) {
+    const inside = fence?.content !== undefined
     if (fence === undefined) {
       fence = opened(line)
     } else if (fence.closing.test(line)) {
@@ -60,7 +76,7 @@ export function actionCardFences(text: string): string[] {
     } else {
       fence.content?.push(line.replace(fence.outdent, ''))
     }
+    if (!inside && fence?.content === undefined) visible?.push(line)
   }
   if (fence?.content !== undefined) found.push(fence.content.join('\n'))
-  return found
 }

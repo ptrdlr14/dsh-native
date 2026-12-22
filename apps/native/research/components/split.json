@@ -1,0 +1,95 @@
+{
+  "layout": {
+    "id": "854b33dd-6cb2-4768-81f0-78fa1915b7cb",
+    "title": "工作台：左右项目选择 + 看板与交付仪表",
+    "parts": [
+      {
+        "id": "task-view.navigator",
+        "version": 1,
+        "instance": "2fa4c572-8b2f-4e99-ae99-260e67085155",
+        "area": "left"
+      },
+      {
+        "id": "task-view.navigator",
+        "version": 1,
+        "instance": "2cb94752-4332-439f-a149-81140cbd911f",
+        "area": "right"
+      },
+      {
+        "id": "task-view.kanban",
+        "version": 1,
+        "instance": "cc0bfe12-a754-4dd2-90a5-cda7291fdda4",
+        "area": "bottom"
+      },
+      {
+        "id": "task-view.delivery-meter",
+        "version": 1,
+        "instance": "8954f022-46da-4757-949d-97a59b147e2d",
+        "area": "bottom"
+      }
+    ],
+    "links": [
+      {
+        "from": {
+          "node": "2fa4c572-8b2f-4e99-ae99-260e67085155",
+          "port": "context"
+        },
+        "to": {
+          "node": "cc0bfe12-a754-4dd2-90a5-cda7291fdda4",
+          "port": "context"
+        }
+      },
+      {
+        "from": {
+          "node": "2cb94752-4332-439f-a149-81140cbd911f",
+          "port": "context"
+        },
+        "to": {
+          "node": "8954f022-46da-4757-949d-97a59b147e2d",
+          "port": "context"
+        }
+      }
+    ]
+  },
+  "definitions": [],
+  "tool": {
+    "mode": "create",
+    "title": "工作台：左右项目选择 + 看板与交付仪表",
+    "views": [
+      {
+        "view": "V1",
+        "position": "N1",
+        "area": "left"
+      },
+      {
+        "view": "V1",
+        "position": "N2",
+        "area": "right"
+      },
+      {
+        "view": "V3",
+        "position": "N3",
+        "area": "bottom"
+      },
+      {
+        "view": "V6",
+        "position": "N4",
+        "area": "bottom"
+      }
+    ],
+    "links": [
+      {
+        "from": "N1",
+        "output": "context",
+        "to": "N3",
+        "input": "context"
+      },
+      {
+        "from": "N2",
+        "output": "context",
+        "to": "N4",
+        "input": "context"
+      }
+    ]
+  }
+}

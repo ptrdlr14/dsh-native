@@ -1,0 +1,47 @@
+{
+  "releaseBase": "dsh-v0.3.0-rc.4",
+  "commitsSinceBase": 258,
+  "baseTree": "50ec9a28326696d59225d524c65c8470f795f14d",
+  "upstreamTree": "50ec9a28326696d59225d524c65c8470f795f14d",
+  "paperTree": "856c660eb7eb104094a3c464074bac97de8fe303",
+  "branch": "native-ui",
+  "node": "v26.10.0",
+  "digests": {
+    "package.json": "28f28d0ec87a25680ad356747e25214ead9ff9c2609f4bcaeec85871d70b11a0",
+    "../cordis-survey/cordis-ui-native/audit/semantic/probe.mjs": "535468b9071f5242a1549cef748b8a2616360ebceb73a69b0cc9cff023818214",
+    "../cordis-survey/cordis-ui-native/audit/semantic/verify.sh": "0d08c16948d44ff368373f4cffe9b83a0d3376d70e642fc8ed70181a825ce57e",
+    "../cordis-survey/cordis-ui-native/server/dsh/entry.ts": "b32e155132a8fa694b918b61a670a4bda5fb212601fa0fb9f9b497866664b62e",
+    "../cordis-survey/cordis-ui-native/server/dsh/session.ts": "636ecbaeaeb85cf61c3bf50d497b0d9148be1c4dea3383ce3d8e9e1a46ba6170",
+    "../tavern/paper/main.typ": "65e9d6880e2c8c3ea48b369cd991ede782a62b9c0cd33bc9e5a5e8e6278bd495"
+  },
+  "nativeSuites": [
+    "composer",
+    "selection",
+    "nested",
+    "studio",
+    "board",
+    "records",
+    "semantic",
+    "workspace",
+    "native"
+  ],
+  "build": "passed",
+  "entrypointGate": "passed",
+  "absentSibling": "ERR_MODULE_NOT_FOUND",
+  "independentReader": {
+    "counts": [
+      3,
+      3,
+      4,
+      6
+    ],
+    "requests": 13
+  },
+  "docsBefore": {
+    "passed": 20,
+    "failed": [
+      "translation pairing",
+      "repository references"
+    ]
+  }
+}

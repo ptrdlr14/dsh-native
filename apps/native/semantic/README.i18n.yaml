@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write apps/native/semantic/README.md
+/dsh-semantic-v1-local-development-protocol:
+  en: 2c68f2d1cf4c4356
+  zh: 62e35598fe28cdb3
+/dsh-semantic-v1-local-development-protocol/run:
+  en: e1d47847e20afe12
+  zh: 1e8be33a7231c3c5
+/dsh-semantic-v1-local-development-protocol/workspace-and-pairing:
+  en: c2f588c3f0148c1a
+  zh: 56100eece46f5959
+/dsh-semantic-v1-local-development-protocol/requests-and-replies:
+  en: 99542812c46f1ee7
+  zh: 125d7222212fa377
+/dsh-semantic-v1-local-development-protocol/independent-client:
+  en: c7291bcdef7b9d45
+  zh: 86bc556d022481a2
+/dsh-semantic-v1-local-development-protocol/service-actions:
+  en: 89716a28d057a14f
+  zh: bced580b6a1f1bd4
+/dsh-semantic-v1-local-development-protocol/live-resources:
+  en: 16634ee9e259825b
+  zh: 28709da34b57d1d0
+/dsh-semantic-v1-local-development-protocol/plugin-extensions:
+  en: e4e4902355fac78d
+  zh: 84fa6caf3e19b364
+/dsh-semantic-v1-local-development-protocol/current-limits:
+  en: 82d5d429ddfc7a90
+  zh: 08e88e5ebb0f9451

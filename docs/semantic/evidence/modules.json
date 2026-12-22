@@ -1,0 +1,1500 @@
+{
+  "count": 54,
+  "lines": 10306,
+  "files": [
+    {
+      "file": ".gitignore",
+      "lines": 2,
+      "sha256": "96417526937891ce6d7af8dacb2fdad32b23b8218459cbb382a6c34401543706",
+      "edges": []
+    },
+    {
+      "file": "README.md",
+      "lines": 50,
+      "sha256": "3d3f0d64d3c50b658d4f34e7003d413a264c0555620463e76796e7f9ae26dc02",
+      "edges": []
+    },
+    {
+      "file": "bridge.mjs",
+      "lines": 9,
+      "sha256": "a958d1628a8aacf26d745f8e71b2b9ddc29b54133866fb7e2cb3f63c34fafd14",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:url"
+        },
+        {
+          "kind": "import",
+          "line": 8,
+          "target": "<computed>"
+        }
+      ]
+    },
+    {
+      "file": "examples/checks.mjs",
+      "lines": 58,
+      "sha256": "f1993347fe8ba1afe6c2c0571fa4548a5ec87cc14c41e06d34e944c932cae255",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:fs"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "node:crypto"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "zod"
+        },
+        {
+          "kind": "static",
+          "line": 6,
+          "target": "../semantic/task-list.mjs"
+        }
+      ]
+    },
+    {
+      "file": "examples/meter.mjs",
+      "lines": 10,
+      "sha256": "a190c15033abb22712172063f006440e63717c7e3f844685ac2d3714e0cb5538",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "../semantic/task-views.mjs"
+        }
+      ]
+    },
+    {
+      "file": "examples/project-store.mjs",
+      "lines": 140,
+      "sha256": "f9c576f67c46a1e614b2c6e49ead96f447c8be7ac5d340113435b3427460cc34",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:crypto"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "node:fs"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "zod"
+        }
+      ]
+    },
+    {
+      "file": "examples/projects.mjs",
+      "lines": 84,
+      "sha256": "32304d7555056fb2396658b27b3add6744aa534254f16a048977f7dd7ac09668",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "../semantic/task-list.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "../semantic/records.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "./project-store.mjs"
+        }
+      ]
+    },
+    {
+      "file": "main.mjs",
+      "lines": 114,
+      "sha256": "8c4d113d1f60d9015cecebc011922a21c7f486606007e0d7bc52544f89ffdf35",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:fs"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "vite"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "@deepseek-ai/cordis"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "./bridge.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 6,
+          "target": "./profile.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 7,
+          "target": "./plugins.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 8,
+          "target": "./workbench.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 9,
+          "target": "./models.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 10,
+          "target": "./semantic/task-views.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 11,
+          "target": "./semantic/pairing.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 12,
+          "target": "./semantic/transport.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 13,
+          "target": "./semantic/index.mjs"
+        },
+        {
+          "kind": "source",
+          "line": 16,
+          "target": "server/dsh/entry.ts"
+        },
+        {
+          "kind": "source",
+          "line": 30,
+          "target": "server/host.ts"
+        },
+        {
+          "kind": "import",
+          "line": 93,
+          "target": "./examples/projects.mjs"
+        },
+        {
+          "kind": "import",
+          "line": 94,
+          "target": "./examples/meter.mjs"
+        },
+        {
+          "kind": "import",
+          "line": 95,
+          "target": "./examples/checks.mjs"
+        }
+      ]
+    },
+    {
+      "file": "models.mjs",
+      "lines": 235,
+      "sha256": "0a687c8ddeabeb6da5f2b5474ff55d2ab7085e18b2991e195a083b4437e4f689",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "./bridge.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "./profile.mjs"
+        },
+        {
+          "kind": "source",
+          "line": 4,
+          "target": "src/sdk.ts"
+        },
+        {
+          "kind": "static",
+          "line": 8,
+          "target": "./semantic/model-policy.mjs"
+        }
+      ]
+    },
+    {
+      "file": "plugins.mjs",
+      "lines": 105,
+      "sha256": "aa0b1ff43140be1bb8a4c6188bb8fb4aff92369bfd2015c82bbe19817a7162da",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "./bridge.mjs"
+        },
+        {
+          "kind": "source",
+          "line": 2,
+          "target": "src/sdk.ts"
+        }
+      ]
+    },
+    {
+      "file": "profile.mjs",
+      "lines": 125,
+      "sha256": "b95c94250705348a9fa1876b76cdae15836aed3034bd76bdd79cf71e34dca003",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "node:fs"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "node:url"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "@deepseek-ai/cordis-plugin-loader"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "@deepseek-ai/cordis-plugin-include"
+        },
+        {
+          "kind": "static",
+          "line": 6,
+          "target": "@deepseek-ai/dsh-app-boot"
+        },
+        {
+          "kind": "static",
+          "line": 12,
+          "target": "./bridge.mjs"
+        },
+        {
+          "kind": "source",
+          "line": 14,
+          "target": "server/dsh/adapters.ts"
+        },
+        {
+          "kind": "source",
+          "line": 15,
+          "target": "server/dsh/local-package.ts"
+        },
+        {
+          "kind": "source",
+          "line": 16,
+          "target": "server/dsh/session.ts"
+        },
+        {
+          "kind": "import",
+          "line": 96,
+          "target": "<computed>"
+        }
+      ]
+    },
+    {
+      "file": "semantic-client.mjs",
+      "lines": 130,
+      "sha256": "46d31067b69827b789089b99da6f653b22004cf5044ec2b8a609c690f5449f5e",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:fs"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "node:os"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "node:url"
+        }
+      ]
+    },
+    {
+      "file": "semantic/COMPOSER.md",
+      "lines": 35,
+      "sha256": "6d82affe716475c4bcda5f930829f6fd6aa55a3c0f3086b4aa66bab2b655aee5",
+      "edges": []
+    },
+    {
+      "file": "semantic/README.md",
+      "lines": 112,
+      "sha256": "a81420179724031348e48d2765ab25d0e03be51cf2d1402608460521dbfb149d",
+      "edges": []
+    },
+    {
+      "file": "semantic/RECORDS.md",
+      "lines": 61,
+      "sha256": "95e55b806ca245aa2f5fcf891aac412149cb9f8728d604d9f1229f5c0e6dd364",
+      "edges": []
+    },
+    {
+      "file": "semantic/STUDIO.md",
+      "lines": 98,
+      "sha256": "57dd3ebcad4c46e5250c480fd8ee69661d037a837a666b285062c0b26fce040e",
+      "edges": []
+    },
+    {
+      "file": "semantic/TASKS.md",
+      "lines": 60,
+      "sha256": "a697377675c2f30d472c2118f275eb731833e2a9bb749a7e78a2eda94af45203",
+      "edges": []
+    },
+    {
+      "file": "semantic/board.html",
+      "lines": 598,
+      "sha256": "15c0c69f7450d953dd775dd167560679f7750a942973953a9f6052a0ff908d7d",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 394,
+          "target": "./board.mjs"
+        }
+      ]
+    },
+    {
+      "file": "semantic/board.mjs",
+      "lines": 209,
+      "sha256": "b7013772ce99f095b7df3a75a4b14af2f7d9812f206d78bb04494bfe5722bf3c",
+      "edges": []
+    },
+    {
+      "file": "semantic/calendar.mjs",
+      "lines": 72,
+      "sha256": "2bca18ab8026e59798be025434492bbfa14a10cc61d98ecbdd9fc384f0883a1c",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "./elements.mjs"
+        }
+      ]
+    },
+    {
+      "file": "semantic/composer.mjs",
+      "lines": 359,
+      "sha256": "eeb9ac63f8ec4beec07009567708f0c21ffc9d97ac450d9653d5e930579db4b5",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "node:crypto"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "@deepseek-ai/dsh-tools"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "zod"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "./workspace.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "./layout-tree.mjs"
+        }
+      ]
+    },
+    {
+      "file": "semantic/contributions.mjs",
+      "lines": 94,
+      "sha256": "8ccaaa90e6beacb26016b7f832500a05eb31b0793e8fee08662215ad58dba9f6",
+      "edges": []
+    },
+    {
+      "file": "semantic/detail.mjs",
+      "lines": 27,
+      "sha256": "82674c9a777d92a8fc214815c2fe551b7a7c7bccfa0fd4d83649693b8e49f6db",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "./elements.mjs"
+        }
+      ]
+    },
+    {
+      "file": "semantic/elements.mjs",
+      "lines": 17,
+      "sha256": "5e420108e99e5047f8262f2920c78c2a9dbf957a6751cc09bb5c77f48d6f2187",
+      "edges": []
+    },
+    {
+      "file": "semantic/example-control.mjs",
+      "lines": 41,
+      "sha256": "f95fda82b0f0dc2dd851c0f3dda1b8b7174da1b884f4085f89c2c5906a41fc10",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "@deepseek-ai/cordis"
+        }
+      ]
+    },
+    {
+      "file": "semantic/index.mjs",
+      "lines": 25,
+      "sha256": "33e41f20c56dfe86f60b3fc98b829240a1a542ad2412902489e2d1c22bff9979",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "@deepseek-ai/dsh-user-approval"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "./composer.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "@deepseek-ai/dsh-commands"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "@deepseek-ai/dsh-api-remote-access"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "./workspace.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 6,
+          "target": "./registry.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 7,
+          "target": "./contributions.mjs"
+        }
+      ]
+    },
+    {
+      "file": "semantic/kanban.mjs",
+      "lines": 47,
+      "sha256": "77064ada932fa4a934ef07949ee85e5f9d9f8a52ef4e07e42bb3a2d8d59caa11",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "./elements.mjs"
+        }
+      ]
+    },
+    {
+      "file": "semantic/layout-tree.mjs",
+      "lines": 97,
+      "sha256": "79dd9871c234c6453eeeb3182ed7ed38889bb97d5104facdb378c3b3482d3131",
+      "edges": []
+    },
+    {
+      "file": "semantic/model-policy.mjs",
+      "lines": 121,
+      "sha256": "6e369fdea9d3ef4363bb3ccb50f78491872a64d7fcf2291975fd116f3a91418a",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "zod"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "../profile.mjs"
+        }
+      ]
+    },
+    {
+      "file": "semantic/navigator.mjs",
+      "lines": 32,
+      "sha256": "5a863557ceb38f57b9cc36c9f5d40aab9294c90346c8605e6a32c352441cca3f",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "./elements.mjs"
+        }
+      ]
+    },
+    {
+      "file": "semantic/observer.html",
+      "lines": 315,
+      "sha256": "a86ffd7aa946f7af8c3a5e632519919e4219077a0910c4b7328732943d7205c6",
+      "edges": []
+    },
+    {
+      "file": "semantic/pairing.mjs",
+      "lines": 62,
+      "sha256": "315c026b31075a2df6ab337185dc90870568736a46edce4869e8344178daabec",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "node:crypto"
+        }
+      ]
+    },
+    {
+      "file": "semantic/records.mjs",
+      "lines": 102,
+      "sha256": "758008f6f267be56ecf65bf0168f003c8c19f958bc07bd3a95f84fc058a4cd13",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "zod"
+        }
+      ]
+    },
+    {
+      "file": "semantic/registry.mjs",
+      "lines": 500,
+      "sha256": "f66344c07f754bab03e18ef5cd7029402719535a077bd2cd528ec7e85a08710d",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "zod"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:crypto"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "@deepseek-ai/cordis"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "@deepseek-ai/dsh-scope"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "@deepseek-ai/dsh-client-connection"
+        }
+      ]
+    },
+    {
+      "file": "semantic/selection.mjs",
+      "lines": 107,
+      "sha256": "5ef45f95dfe166ee11be1161b9a2e56bbbc43ea8af0f357c833fbdc14d5c9f7e",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "./studio-model.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "./layout-tree.mjs"
+        }
+      ]
+    },
+    {
+      "file": "semantic/statistics.mjs",
+      "lines": 28,
+      "sha256": "1fc77d56addfd831f242180bc7d27266302a4396dfe97b0ab39dacec5f3abc13",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "./elements.mjs"
+        }
+      ]
+    },
+    {
+      "file": "semantic/studio-model.mjs",
+      "lines": 121,
+      "sha256": "eefafee090bc5da1674497bcf922b22800a3d23a0c76929e86c6860b45cd1a8a",
+      "edges": []
+    },
+    {
+      "file": "semantic/studio.html",
+      "lines": 791,
+      "sha256": "2f0f7a3f491c6aef00885f299706c23781bb6a6e6e500620934549e2efce9814",
+      "edges": [
+        {
+          "kind": "script",
+          "line": 790,
+          "target": "./studio.mjs"
+        }
+      ]
+    },
+    {
+      "file": "semantic/studio.mjs",
+      "lines": 588,
+      "sha256": "f98561d27ad4088f4d589b9876c47caa7d32d63157871b581c9133dfd2b984d8",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "./layout-tree.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "../board/board.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "./selection.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "./navigator.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "./detail.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 6,
+          "target": "./studio-model.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 7,
+          "target": "./elements.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 8,
+          "target": "./calendar.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 9,
+          "target": "./kanban.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 10,
+          "target": "./statistics.mjs"
+        }
+      ]
+    },
+    {
+      "file": "semantic/task-list.mjs",
+      "lines": 84,
+      "sha256": "4db9275598a0119450e3e5c8f273e1b0364111f11b93298ec316185cfcf9af65",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "zod"
+        }
+      ]
+    },
+    {
+      "file": "semantic/task-views.mjs",
+      "lines": 49,
+      "sha256": "8c843ac18daca52c231ef4633baef5c582e36ee9758d4883a637a65831b42345",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "./example-control.mjs"
+        }
+      ]
+    },
+    {
+      "file": "semantic/transport.mjs",
+      "lines": 195,
+      "sha256": "767c263d1d3fd408c23f908fb71ae47b0face48fecb5b5c64ead29982ff75c3c",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "node:crypto"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:fs"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "node:os"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "ws"
+        },
+        {
+          "kind": "static",
+          "line": 6,
+          "target": "./example-control.mjs"
+        }
+      ]
+    },
+    {
+      "file": "semantic/workspace.html",
+      "lines": 1645,
+      "sha256": "142e2660adefdb20e5d11279343d6303192b9165616278b3126036ce8242e01e",
+      "edges": []
+    },
+    {
+      "file": "semantic/workspace.mjs",
+      "lines": 217,
+      "sha256": "eaa37b118897877c417ebcad3b42cb74377debb00646f269d2c33368c89e1d4d",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "zod"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "node:crypto"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "node:fs"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "./model-policy.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 6,
+          "target": "./layout-tree.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 7,
+          "target": "../profile.mjs"
+        }
+      ]
+    },
+    {
+      "file": "test-board.mjs",
+      "lines": 289,
+      "sha256": "7a1bb2199d42769b944b40d52f6013121625378e243b67bea4a25a7a430e467d",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "node:assert"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:http"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "node:events"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "node:fs"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "node:os"
+        },
+        {
+          "kind": "static",
+          "line": 6,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 7,
+          "target": "node:timers/promises"
+        },
+        {
+          "kind": "static",
+          "line": 8,
+          "target": "ws"
+        },
+        {
+          "kind": "static",
+          "line": 9,
+          "target": "@deepseek-ai/cordis"
+        },
+        {
+          "kind": "static",
+          "line": 10,
+          "target": "@deepseek-ai/dsh-session"
+        },
+        {
+          "kind": "static",
+          "line": 11,
+          "target": "./main.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 12,
+          "target": "./semantic/transport.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 13,
+          "target": "./semantic/pairing.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 14,
+          "target": "./semantic/board.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 15,
+          "target": "./semantic/task-list.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 16,
+          "target": "./semantic/task-views.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 17,
+          "target": "./semantic-client.mjs"
+        },
+        {
+          "kind": "import",
+          "line": 45,
+          "target": "./examples/projects.mjs"
+        },
+        {
+          "kind": "import",
+          "line": 46,
+          "target": "./examples/checks.mjs"
+        }
+      ]
+    },
+    {
+      "file": "test-composer.mjs",
+      "lines": 245,
+      "sha256": "bd599082ce3211334f5e2e744d70cd88a5d7cb62c67853bf48801fa9fd09e7b4",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "node:assert/strict"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:http"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "node:events"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "node:fs"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "node:os"
+        },
+        {
+          "kind": "static",
+          "line": 6,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 7,
+          "target": "node:timers/promises"
+        },
+        {
+          "kind": "static",
+          "line": 8,
+          "target": "./semantic/task-views.mjs"
+        },
+        {
+          "kind": "import",
+          "line": 72,
+          "target": "./main.mjs"
+        },
+        {
+          "kind": "import",
+          "line": 135,
+          "target": "./semantic/composer.mjs"
+        }
+      ]
+    },
+    {
+      "file": "test-nested.mjs",
+      "lines": 151,
+      "sha256": "69e014a5ae8e0bd22b86456e33b5bc02dd75804e9a62e3341b0c1f236fee8a90",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "node:assert/strict"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:crypto"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "node:fs"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "node:os"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 6,
+          "target": "node:timers/promises"
+        },
+        {
+          "kind": "static",
+          "line": 7,
+          "target": "./main.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 8,
+          "target": "./semantic/task-views.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 9,
+          "target": "./semantic/studio-model.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 10,
+          "target": "./semantic/board.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 11,
+          "target": "./semantic/layout-tree.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 12,
+          "target": "./examples/projects.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 13,
+          "target": "./examples/checks.mjs"
+        }
+      ]
+    },
+    {
+      "file": "test-records.mjs",
+      "lines": 224,
+      "sha256": "996fe0e1eb06c3862990cc3fbec9dc889ea076b111b2f6db03eb03376f46a73b",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "node:assert"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:events"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "node:http"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "node:fs"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "node:os"
+        },
+        {
+          "kind": "static",
+          "line": 6,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 7,
+          "target": "@deepseek-ai/cordis"
+        },
+        {
+          "kind": "static",
+          "line": 8,
+          "target": "zod"
+        },
+        {
+          "kind": "static",
+          "line": 9,
+          "target": "./main.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 10,
+          "target": "./semantic/transport.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 11,
+          "target": "./semantic-client.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 12,
+          "target": "./semantic/records.mjs"
+        },
+        {
+          "kind": "import",
+          "line": 29,
+          "target": "./examples/projects.mjs"
+        }
+      ]
+    },
+    {
+      "file": "test-selection.mjs",
+      "lines": 149,
+      "sha256": "e1a28f542b1ff3b7516cbd1460347b633c1d05c8da3dea2835b9bea85b79da43",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "node:assert/strict"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:fs"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "node:os"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "node:timers/promises"
+        },
+        {
+          "kind": "static",
+          "line": 6,
+          "target": "./main.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 7,
+          "target": "./semantic/task-views.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 8,
+          "target": "./semantic/studio-model.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 9,
+          "target": "./semantic/board.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 10,
+          "target": "./semantic/selection.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 11,
+          "target": "./examples/projects.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 12,
+          "target": "./examples/checks.mjs"
+        }
+      ]
+    },
+    {
+      "file": "test-semantic.mjs",
+      "lines": 234,
+      "sha256": "69a1ed75d9bb8adb7b5d78f526370c5ea62fe00aed0d525d87401b4ed35f9060",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "node:assert"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:http"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "ws"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "node:events"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "node:fs"
+        },
+        {
+          "kind": "static",
+          "line": 6,
+          "target": "node:os"
+        },
+        {
+          "kind": "static",
+          "line": 7,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 8,
+          "target": "node:timers/promises"
+        },
+        {
+          "kind": "static",
+          "line": 9,
+          "target": "@deepseek-ai/cordis"
+        },
+        {
+          "kind": "static",
+          "line": 10,
+          "target": "@deepseek-ai/dsh-session"
+        },
+        {
+          "kind": "static",
+          "line": 11,
+          "target": "./main.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 12,
+          "target": "./semantic/transport.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 13,
+          "target": "./semantic-client.mjs"
+        }
+      ]
+    },
+    {
+      "file": "test-studio.mjs",
+      "lines": 155,
+      "sha256": "fcc448fdd6d57a1d6fe4883462de8e57fa30919fb4d9594fc088da233ebbc147",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "node:assert/strict"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:fs"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "node:os"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "node:timers/promises"
+        },
+        {
+          "kind": "static",
+          "line": 6,
+          "target": "@deepseek-ai/cordis"
+        },
+        {
+          "kind": "static",
+          "line": 7,
+          "target": "./main.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 8,
+          "target": "./semantic/task-views.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 9,
+          "target": "./semantic/studio-model.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 10,
+          "target": "./semantic/board.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 11,
+          "target": "./examples/projects.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 12,
+          "target": "./examples/checks.mjs"
+        }
+      ]
+    },
+    {
+      "file": "test-workspace.mjs",
+      "lines": 263,
+      "sha256": "f7cafefaebfdc358dc4cd08df2f3ea9a381e6163bb92c87ecc8a291c6411d338",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "node:assert"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:http"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "node:events"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "node:fs"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "node:os"
+        },
+        {
+          "kind": "static",
+          "line": 6,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 7,
+          "target": "ws"
+        },
+        {
+          "kind": "static",
+          "line": 8,
+          "target": "@deepseek-ai/cordis"
+        },
+        {
+          "kind": "static",
+          "line": 9,
+          "target": "./semantic/transport.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 10,
+          "target": "./semantic/pairing.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 11,
+          "target": "./semantic-client.mjs"
+        },
+        {
+          "kind": "import",
+          "line": 57,
+          "target": "./main.mjs"
+        }
+      ]
+    },
+    {
+      "file": "test.mjs",
+      "lines": 89,
+      "sha256": "b5213100f47e3e3705137f999f31202cb1cc93a0be59d64f12774334d740813f",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "node:assert"
+        },
+        {
+          "kind": "static",
+          "line": 2,
+          "target": "node:fs"
+        },
+        {
+          "kind": "static",
+          "line": 3,
+          "target": "node:path"
+        },
+        {
+          "kind": "static",
+          "line": 4,
+          "target": "node:os"
+        },
+        {
+          "kind": "static",
+          "line": 5,
+          "target": "@deepseek-ai/cordis"
+        },
+        {
+          "kind": "static",
+          "line": 6,
+          "target": "./bridge.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 7,
+          "target": "./main.mjs"
+        },
+        {
+          "kind": "static",
+          "line": 8,
+          "target": "./profile.mjs"
+        },
+        {
+          "kind": "source",
+          "line": 10,
+          "target": "src/plugin.ts"
+        }
+      ]
+    },
+    {
+      "file": "workbench.mjs",
+      "lines": 536,
+      "sha256": "4551b37f2716bebf3661dd8b8faca0a4ef8fdb4ad6e4b48f2164b9d8fe7afb95",
+      "edges": [
+        {
+          "kind": "static",
+          "line": 1,
+          "target": "./bridge.mjs"
+        },
+        {
+          "kind": "source",
+          "line": 2,
+          "target": "src/sdk.ts"
+        }
+      ]
+    }
+  ]
+}

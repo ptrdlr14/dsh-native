@@ -420,5 +420,11 @@
         "react-perf"
       ]
     },
+    {
+      // Native Shell binds each handler once at mount. Signal changes do not re-render React components.
+      "files": ["apps/nsh/src/**/*.tsx", "apps/nsh-extensions/**/*.tsx"],
+      "plugins": ["react-perf"],
+      "rules": { "react-perf/jsx-no-new-function-as-prop": "off" }
+    },
   ]
 }

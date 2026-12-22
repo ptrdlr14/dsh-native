@@ -122,6 +122,18 @@ async function waitForLock(lockPath: string): Promise<void> {
 }
 
 describe('writeFileAtomic', () => {
+  it('discards the staged file when the final guard refuses publication', async () => {
+    const dir = await scratch()
+    const path = join(dir, 'old')
+    await writeFile(path, 'original')
+    await expect(writeFileAtomic(path, 'new', {
+      mode: 0o600,
+      beforeRename() { throw new Error('retired') },
+    })).rejects.toThrow('retired')
+    expect(await readdir(dir)).toEqual(['old'])
+    expect(await readFile(path, 'utf8')).toBe('original')
+  })
+
   it('preserves non-UTF-8 binary content during atomic replacement', async () => {
     const path = join(await scratch(), 'native-helper')
     const bytes = new Uint8Array([0, 255, 128, 0xcf, 0xfa, 0xed, 0xfe])

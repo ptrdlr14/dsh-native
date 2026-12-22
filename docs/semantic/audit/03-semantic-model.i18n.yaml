@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for 03-semantic-model.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/semantic/audit/03-semantic-model.md
+/03-contract-boundaries:
+  en: a1b1a1034b3ffbf5
+  zh: 713ecd9a0a719918
+/03-contract-boundaries/f3-two-validators-disagree:
+  en: 2133b6c6c8aa1175
+  zh: 65bc699ed6e57c5e
+/03-contract-boundaries/vocabulary-and-identity:
+  en: 7241b047e32eaef7
+  zh: 04c67de582e4ee5c
+/03-contract-boundaries/f4-domain-assumptions:
+  en: 5102b0cd947a62eb
+  zh: 519ae1c9573375ce

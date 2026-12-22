@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DSH · 语义观察器</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f7f8fa;
+      color: #152338;
+      font:
+        15px/1.6 system-ui,
+        'PingFang SC',
+        sans-serif;
+    }
+    main {
+      margin: auto;
+      max-width: 1080px;
+      padding: 28px;
+    }
+    header,
+    nav,
+    .line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding-bottom: 18px;
+      border-bottom: 1px solid #dddfe5;
+    }
+    a {
+      color: #2759b8;
+      text-decoration: none;
+    }
+    header a {
+      margin-right: auto;
+    }
+    h1 {
+      font-size: 30px;
+      font-weight: 600;
+      margin: 32px 0 4px;
+    }
+    p {
+      margin: 0 0 22px;
+      color: #58687e;
+    }
+    small,
+    code {
+      font:
+        13px/1.5 ui-monospace,
+        Menlo,
+        monospace;
+      color: #5c6f85;
+      overflow-wrap: anywhere;
+    }
+    #status {
+      font-size: 13px;
+      background: white;
+      border: 1px solid #dce1ec;
+      border-radius: 16px;
+      padding: 3px 12px;
+    }
+    [data-online='true'] {
+      color: #14755d;
+    }
+    #sessions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    button {
+      font: inherit;
+      border: 1px solid #dbe1ec;
+      color: #425067;
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: white;
+      cursor: pointer;
+    }
+    button[aria-pressed='true'] {
+      background: #1c396b;
+      color: white;
+      border-color: #1c396b;
+    }
+    nav {
+      margin: 24px 0 16px;
+    }
+    article {
+      background: white;
+      border: 1px solid #dfe4ed;
+      padding: 22px;
+      border-radius: 14px;
+      min-width: 0;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0;
+      font-weight: 550;
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+      gap: 16px;
+    }
+    .value {
+      font-size: 26px;
+      margin: 24px 0 8px;
+      letter-spacing: -0.03em;
+    }
+    progress {
+      width: 100%;
+      accent-color: #3568cd;
+    }
+    summary {
+      cursor: pointer;
+      color: #5c6f85;
+      font-size: 13px;
+    }
+    details {
+      margin-top: 18px;
+      border-top: 1px solid #edf0f3;
+      padding-top: 12px;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 13px;
+      color: #374762;
+    }
+    footer {
+      margin-top: 30px;
+      font-size: 13px;
+      color: #58687e;
+    }
+    @media (max-width: 540px) {
+      main {
+        padding: 18px;
+      }
+      header {
+        gap: 8px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b>DSH　/　语义观察器</b><a href="/" target="_blank" rel="noopener">打开工作区 ↗</a
+      ><span id="status" role="status">连接中</span>
+    </header>
+    <h1>会话进度</h1>
+    <p>本机只读视图。切换会话只影响这个窗口。宿主只发送会话状态和进度统计，消息与任务正文留在工作区。</p>
+    <nav>
+      <div id="sessions"></div>
+      <small id="rev"></small>
+    </nav>
+    <section id="cards"></section>
+    <footer>当前连接使用 Semantic v1。展开卡片可查看宿主提供的语义契约。</footer>
+  </main>
+  <script type="module">
+    const $ = (id) => document.getElementById(id)
+    function node(tag, text) {
+      const el = document.createElement(tag)
+      el.textContent = text
+      return el
+    }
+    function textValue(v) {
+      if (v.status) return { idle: '空闲', running: '运行中' }[v.status] ?? v.status
+      return JSON.stringify(v, null, 2)
+    }
+    function start() {
+      const ws = new WebSocket('/semantic/v1/progress')
+      const pending = new Map(),
+        subscriptions = new Map(),
+        cards = new Map()
+      let seq = 0,
+        selected
+      const request = (op, args, done = () => {}) => {
+        pending.set(++seq, done)
+        ws.send(JSON.stringify({ op, requestId: seq, ...args }))
+      }
+      function remove(card) {
+        if (card.subscription) {
+          subscriptions.delete(card.subscription)
+          request('unobserve', { subscription: card.subscription })
+        }
+        cards.delete(card.entry.ref)
+        card.box.remove()
+      }
+      function create(entry) {
+        const box = node('article', ''),
+          title = node('div', ''),
+          value = node('div', '…')
+        title.className = 'line'
+        value.className = 'value'
+        title.append(node('h2', entry.title), node('code', entry.id + ' @' + entry.version))
+        box.append(title, value)
+        const card = { entry, box }
+        cards.set(entry.ref, card)
+        $('cards').append(box)
+        request('describe', { ref: entry.ref }, (response) => {
+          if (!response.ok || !box.isConnected) return
+          const d = node('details', '')
+          d.append(
+            node('summary', '查看契约'),
+            node('pre', JSON.stringify(response.data.contract, null, 2)),
+          )
+          const bar = document.createElement('progress')
+          const usesProgress = response.data.contract.implements.includes('progress')
+          if (usesProgress) box.append(bar)
+          box.append(d)
+          const show = (v) => {
+            if (!usesProgress) {
+              value.textContent = textValue(v)
+              return
+            }
+            value.textContent = v.total ? '已完成 ' + v.completed + ' / ' + v.total : '暂无任务'
+            bar.max = v.total || 1
+            bar.value = v.completed
+          }
+          request('observe', { ref: entry.ref }, (result) => {
+            if (!result.ok) {
+              value.textContent = '当前不可用'
+              return
+            }
+            const { subscription, value: state } = result.data
+            if (!box.isConnected) {
+              request('unobserve', { subscription })
+              return
+            }
+            card.subscription = subscription
+            subscriptions.set(subscription, { seq: 0, show, end: () => remove(card) })
+            show(state)
+          })
+        })
+      }
+      function paint(catalog) {
+        $('rev').textContent =
+          '目录版本 ' + catalog.revision + '　·　' + catalog.entries.length + ' 条能力'
+        const subjects = [...new Set(catalog.entries.map((e) => e.subject))]
+        if (!subjects.includes(selected)) selected = subjects[0]
+        $('sessions').replaceChildren(
+          ...subjects.map((id, i) => {
+            const el = node('button', '会话 ' + (i + 1))
+            el.setAttribute('aria-pressed', String(id === selected))
+            el.onclick = () => {
+              selected = id
+              paint(catalog)
+            }
+            return el
+          }),
+        )
+        const entries = catalog.entries.filter((e) => e.subject === selected && e.kind === 'resource')
+        for (const card of cards.values())
+          if (!entries.some((e) => e.ref === card.entry.ref)) remove(card)
+        if (!entries.length) {
+          $('cards').replaceChildren(
+            node('article', '当前没有可观察的会话。在工作区发送一条消息后，这里会自动更新。'),
+          )
+        } else {
+          if (!cards.size) $('cards').replaceChildren()
+          for (const e of entries) if (!cards.has(e.ref)) create(e)
+        }
+      }
+      ws.onopen = () => ws.send(JSON.stringify({ op: 'hello' }))
+      ws.onmessage = ({ data }) => {
+        const m = JSON.parse(data)
+        if (m.type === 'ready') {
+          $('status').textContent = '已连接 · 只读'
+          $('status').dataset.online = true
+          request('observe', { ref: 'catalog' }, (result) => {
+            if (!result.ok) {
+              ws.close()
+              return
+            }
+            subscriptions.set(result.data.subscription, { seq: 0, show: paint, end: () => ws.close() })
+            paint(result.data.value)
+          })
+        } else if (m.type === 'result') {
+          pending.get(m.requestId)?.(m)
+          pending.delete(m.requestId)
+        } else {
+          const sub = subscriptions.get(m.subscription)
+          if (!sub) return
+          if (m.type === 'end') {
+            sub.end()
+            return
+          }
+          if (m.seq !== sub.seq + 1) {
+            ws.close()
+            return
+          }
+          sub.seq = m.seq
+          sub.show(m.value)
+        }
+      }
+      ws.onclose = () => {
+        $('status').textContent = '连接中断，正在恢复'
+        $('status').dataset.online = false
+        $('sessions').replaceChildren()
+        $('cards').replaceChildren()
+        $('rev').textContent = ''
+        setTimeout(start, 1800)
+      }
+    }
+    start()
+  </script>
+</html>

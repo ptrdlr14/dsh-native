@@ -1,0 +1,88 @@
+{
+  "layout": {
+    "id": "05cf3c6d-f0e9-4a84-8c6d-450af73ef12d",
+    "title": "项目管理工作台",
+    "parts": [
+      {
+        "id": "task-view.navigator",
+        "version": 1,
+        "instance": "04b7a563-8588-4ac5-bd67-3e39f5fcf767",
+        "area": "left"
+      },
+      {
+        "id": "task-view.kanban",
+        "version": 1,
+        "instance": "5c4e7294-6355-47c5-9edc-a1aafedacac5",
+        "area": "right"
+      },
+      {
+        "id": "task-view.statistics",
+        "version": 1,
+        "instance": "cff79bd9-e5b9-4af9-9a1b-efe9ffc8d9aa",
+        "area": "bottom"
+      }
+    ],
+    "links": [
+      {
+        "from": {
+          "node": "04b7a563-8588-4ac5-bd67-3e39f5fcf767",
+          "port": "context"
+        },
+        "to": {
+          "node": "5c4e7294-6355-47c5-9edc-a1aafedacac5",
+          "port": "context"
+        },
+        "required": true
+      },
+      {
+        "from": {
+          "node": "04b7a563-8588-4ac5-bd67-3e39f5fcf767",
+          "port": "context"
+        },
+        "to": {
+          "node": "cff79bd9-e5b9-4af9-9a1b-efe9ffc8d9aa",
+          "port": "context"
+        },
+        "required": true
+      }
+    ]
+  },
+  "definitions": [],
+  "tool": {
+    "mode": "create",
+    "title": "项目管理工作台",
+    "views": [
+      {
+        "view": "V1",
+        "position": "N1",
+        "area": "left"
+      },
+      {
+        "view": "V3",
+        "position": "N2",
+        "area": "right"
+      },
+      {
+        "view": "V2",
+        "position": "N3",
+        "area": "bottom"
+      }
+    ],
+    "links": [
+      {
+        "from": "N1",
+        "output": "context",
+        "to": "N2",
+        "input": "context",
+        "required": true
+      },
+      {
+        "from": "N1",
+        "output": "context",
+        "to": "N3",
+        "input": "context",
+        "required": true
+      }
+    ]
+  }
+}

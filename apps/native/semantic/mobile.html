@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f7fb" />
+  <title>Cordis · 随身看板</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: white;
+      --bg: #f5f7fb;
+      --ink: #182439;
+      --muted: #687890;
+      --blue: #2864dc;
+      --line: #e5eaf2;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      padding: calc(20px + env(safe-area-inset-top)) 18px calc(32px + env(safe-area-inset-bottom));
+      max-width: 640px;
+      background: var(--bg);
+      color: var(--ink);
+      font:
+        15px/1.55 system-ui,
+        sans-serif;
+    }
+    header,
+    article,
+    section,
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header {
+      font-weight: 650;
+      letter-spacing: 0.2px;
+    }
+    header span {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 13px;
+    }
+    h1 {
+      margin: 20px 0 6px;
+      font-size: 27px;
+    }
+    select,
+    button {
+      font: inherit;
+      color: inherit;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      min-height: 44px;
+      padding: 0 12px;
+      max-width: 100%;
+    }
+    nav {
+      margin: 14px 0 18px;
+      gap: 8px;
+    }
+    nav select {
+      width: 50%;
+    }
+    article,
+    section,
+    aside {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      padding: 16px;
+      margin: 10px 0;
+    }
+    section > div,
+    article div {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    section strong {
+      font-size: 31px;
+      letter-spacing: -1px;
+    }
+    section b {
+      font-size: 21px;
+      color: var(--blue);
+    }
+    progress {
+      width: 100%;
+      height: 8px;
+      accent-color: var(--blue);
+      display: block;
+      margin-top: 12px;
+    }
+    article {
+      padding: 14px;
+      justify-content: flex-start;
+    }
+    small {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    i {
+      border-radius: 50%;
+      width: 11px;
+      height: 11px;
+      background: #a1adbf;
+    }
+    [data-state='in_progress'] i {
+      background: #3779ed;
+    }
+    [data-state='completed'] i {
+      background: #14ae83;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 25px 0 12px;
+    }
+    code {
+      font-size: 21px;
+      display: block;
+      margin: 12px 0;
+      letter-spacing: 2px;
+    }
+    aside {
+      margin-top: 24px;
+      overflow-wrap: anywhere;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --paper: #1f2634;
+        --bg: #151b25;
+        --ink: #eef1f7;
+        --muted: #a7b6cf;
+        --line: #303a49;
+        --blue: #78aeff;
+      }
+    }
+  </style>
+  <header>Cordis Studio <span id="status" role="status">正在连接</span></header>
+  <aside id="pair" hidden>
+    请在宿主终端使用配对码批准只读访问<code></code><small>pnpm semantic pair &lt;配对码&gt;</small>
+  </aside>
+  <main hidden>
+    <h1>随身看板</h1>
+    <small>只读 · 任务随来源实时更新</small>
+    <nav>
+      <select aria-label="任务来源" id="sources"></select
+      ><select aria-label="项目" id="projects"></select>
+    </nav>
+    <section>
+      <div><strong id="completed"></strong><small>任务已完成</small><progress max="100"></progress></div>
+      <b id="percent"></b>
+    </section>
+    <h2>任务清单</h2>
+    <div id="list"></div>
+  </main>
+  <button id="retry" hidden>重新连接</button>
+  <script type="module" src="./reader.mjs"></script>
+</html>

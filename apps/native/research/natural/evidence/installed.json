@@ -1,0 +1,179 @@
+{
+  "task": {
+    "goal": "为本次寄送的一件商品和全部包装试算运费，并生成本次配送预览。商品编号、配送方式和保价由用户提供。",
+    "groups": [
+      {
+        "title": "商品资料",
+        "inputs": {},
+        "outputs": {
+          "dsh-example-merchandise#merchandise/inspectItem.output.weight": "本次寄送的单件商品净重，不含任何包装，单位为千克。",
+          "dsh-example-merchandise#merchandise/inspectItem.output.stock": "同款商品可售库存件数。",
+          "dsh-example-merchandise#merchandise/inspectItem.output.freight": "上次发货的历史运费，人民币元。"
+        }
+      },
+      {
+        "title": "包装资料",
+        "inputs": {},
+        "outputs": {
+          "dsh-example-wrapping#wrapping/materials.output.weight": "包装本次寄送的这件商品所需的全部包装材料总重量，单位为克。",
+          "dsh-example-wrapping#wrapping/materials.output.days": "仓库备货所需的天数，不含运输。"
+        }
+      },
+      {
+        "title": "运费试算",
+        "inputs": {
+          "dsh-example-shipping#shipping/quote.input.weight": "包裹重量（公斤）"
+        },
+        "outputs": {
+          "dsh-example-shipping#shipping/quote.output.total": "运费合计（元）",
+          "dsh-example-shipping#shipping/quote.output.days": "预计天数"
+        }
+      },
+      {
+        "title": "本次寄送的配送费用预览",
+        "inputs": {
+          "dsh-example-deliverypreview#deliveryPreview/preview.input.fee": "本次运费试算返回的运费合计，单位为人民币分。",
+          "dsh-example-deliverypreview#deliveryPreview/preview.input.days": "本次运费试算返回的预计天数，单位为天。"
+        },
+        "outputs": {}
+      }
+    ]
+  },
+  "seed": 997120723,
+  "payload": {
+    "goal": "为本次寄送的一件商品和全部包装试算运费，并生成本次配送预览。商品编号、配送方式和保价由用户提供。",
+    "groups": [
+      {
+        "title": "商品资料",
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "O6",
+            "type": "number",
+            "semantic": "同款商品可售库存件数。"
+          },
+          {
+            "id": "O7",
+            "type": "number",
+            "semantic": "上次发货的历史运费，人民币元。"
+          },
+          {
+            "id": "O5",
+            "type": "number",
+            "semantic": "本次寄送的单件商品净重，不含任何包装，单位为千克。"
+          }
+        ]
+      },
+      {
+        "title": "包装资料",
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "O4",
+            "type": "number",
+            "semantic": "仓库备货所需的天数，不含运输。"
+          },
+          {
+            "id": "O2",
+            "type": "number",
+            "semantic": "包装本次寄送的这件商品所需的全部包装材料总重量，单位为克。"
+          }
+        ]
+      },
+      {
+        "title": "运费试算",
+        "inputs": [
+          {
+            "id": "I2",
+            "type": "number",
+            "semantic": "包裹重量（公斤）"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "O3",
+            "type": "number",
+            "semantic": "运费合计（元）"
+          },
+          {
+            "id": "O1",
+            "type": "number",
+            "semantic": "预计天数"
+          }
+        ]
+      },
+      {
+        "title": "本次寄送的配送费用预览",
+        "inputs": [
+          {
+            "id": "I3",
+            "type": "number",
+            "semantic": "本次运费试算返回的预计天数，单位为天。"
+          },
+          {
+            "id": "I1",
+            "type": "number",
+            "semantic": "本次运费试算返回的运费合计，单位为人民币分。"
+          }
+        ],
+        "outputs": []
+      }
+    ]
+  },
+  "plan": {
+    "links": [
+      {
+        "to": "I2",
+        "terms": [
+          {
+            "from": "O5",
+            "factor": 1
+          },
+          {
+            "from": "O2",
+            "factor": 0.001
+          }
+        ]
+      },
+      {
+        "to": "I3",
+        "terms": [
+          {
+            "from": "O1",
+            "factor": 1
+          }
+        ]
+      },
+      {
+        "to": "I1",
+        "terms": [
+          {
+            "from": "O3",
+            "factor": 100
+          }
+        ]
+      }
+    ],
+    "ask": []
+  },
+  "checks": [
+    {
+      "id": "R1",
+      "pass": true,
+      "question": ""
+    },
+    {
+      "id": "R2",
+      "pass": true,
+      "question": ""
+    },
+    {
+      "id": "R3",
+      "pass": true,
+      "question": ""
+    }
+  ],
+  "failedReview": false,
+  "kind": "installed",
+  "fingerprint": "25907051742276722df51677757b0eafeb2ef8f31d29df622ffbd5de7b327ccb"
+}

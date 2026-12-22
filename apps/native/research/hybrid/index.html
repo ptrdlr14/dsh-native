@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>商品配送 · Cordis Native</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.6 system-ui,sans-serif;margin:0;background:#f5f7fb;color:#182843}main{max-width:1080px;margin:auto;padding:32px 24px 52px}header,.row,.weight{display:flex;align-items:center;justify-content:space-between;gap:14px}small,.caption,dt,th{color:#617089;font-size:13px;font-weight:470}header small{font-weight:650;letter-spacing:.13em;color:#365aa1}h1{font-size:29px;margin:6px 0 22px}h2{font-size:17px;margin:0}p{margin:6px 0}#state{font-size:13px;color:#21695c}#board{display:grid;grid-template-columns:2fr 3fr;gap:16px}section{background:white;border:1px solid #dce4ef;border-radius:17px;min-width:0;padding:22px}#freight{grid-column:1/-1}.items{margin-top:12px;display:grid;gap:8px}button,select{background:white;border:1px solid #d5dfea;border-radius:10px;font:inherit;color:inherit;padding:9px 14px;cursor:pointer}button:hover{border-color:#4575db}button:focus-visible,select:focus-visible{outline:3px solid #9abaff;outline-offset:2px}
+.record-choice{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:14px 12px}.record-choice b{font-weight:550}.record-choice[aria-pressed=true]{background:#edf4ff;border-color:#4d7cdf;color:#235ccc}.record-choice small{background:#eef2f8;padding:1px 7px;border-radius:6px}
+dl{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;margin:8px 0 0}dt,dd{padding:4px 0;border-bottom:1px solid #eff2f7}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.weight{background:#f2f6fe;border-radius:10px;padding:10px 14px;margin:14px 0;flex-wrap:wrap}.weight strong{color:#214eaa}.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}form{display:grid;gap:12px;grid-template-columns:1fr 1fr;align-content:start}label{font-size:14px}select{width:100%;display:block;margin-top:5px}.primary{background:#2861d6;color:white;border:0;grid-column:1/-1;font-weight:560}.primary:disabled{opacity:.45;cursor:default}.empty{font-size:14px;color:#6b7d94;padding:9px 0}table{width:100%;border-collapse:collapse;margin-top:8px}td,th{text-align:left;padding:3px 0;border-bottom:1px solid #edf1f6}td:last-child,th:last-child{text-align:right}#result dl{margin:0 0 6px}#result dd{font-size:18px;font-weight:630;color:#155c53}#result strong{font-size:13px;color:#677997}code{overflow-wrap:anywhere}#board[hidden]{display:none}
+@media(max-width:680px){main{padding:20px 12px}section{padding:16px}.grid,#board{grid-template-columns:1fr;gap:12px}h1{font-size:24px;margin-bottom:15px}dl{grid-template-columns:2fr 3fr}.weight{gap:4px}.row{gap:6px;flex-wrap:wrap}.record-choice{padding:10px 12px}}
+</style>
+<main><header><small>DSH SEMANTIC　/　混合组合</small><span id="state">连接中</span></header>
+<h1>商品配送工作台</h1>
+<section id="pair"><h2>本机配对</h2><p>在同一 Fork 目录执行以下命令。配对授予当前临时工作区的访问权限。</p><code id="code"></code></section>
+<div id="board" hidden>
+<section><div class="row" id="list-head"><h2>商品列表</h2></div><div id="items" class="items"></div></section>
+<section><h2>商品详情</h2><div id="detail"></div></section>
+<section id="freight"><div class="row"><h2>运费试算</h2><small>本地示例费率 · 不创建订单</small></div>
+<div class="weight"><span id="formula"></span><strong id="weight"></strong></div>
+<div class="grid"><div><form id="options"></form><p class="caption">首次试算后，切换商品会重新报价。修改配送选项后请再次确认。</p></div><div id="result" aria-live="polite"></div></div>
+</section></div></main>
+<script type="module" src="./web.mjs"></script></html>

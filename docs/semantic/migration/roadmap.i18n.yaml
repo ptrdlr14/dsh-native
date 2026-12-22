@@ -1,0 +1,10 @@
+# Bilingual-pair consistency record for roadmap.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/semantic/migration/roadmap.md
+/migration-gates:
+  en: 3665a093253439a8
+  zh: e7c505917c63bcf8
+/migration-gates/first-implementation-slice:
+  en: ff8a4bbd947fd916
+  zh: 81832896e2026d5d

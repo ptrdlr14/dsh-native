@@ -3,6 +3,9 @@
 import type { z } from 'zod'
 import type {
   InvocationDescriptor,
+  RemoteResource,
+  RemoteSelection,
+  RemoteSemantic,
   TypertClientRemote,
   TypertRemoteCodecSpec,
   TypertRemoteInfo,
@@ -12,6 +15,93 @@ import type {
   TypertRemoteSpec,
   TypertRemoteValue,
 } from './types.ts'
+
+function fail(key: string): never {
+  throw new TypeError(`typert: invalid Remote semantic.${key}`)
+}
+
+function record(value: unknown, key: string, allowed?: readonly string[]): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) fail(key)
+  const prototype: unknown = Object.getPrototypeOf(value)
+  if (prototype !== Object.prototype && prototype !== null) fail(key)
+  const entries = Reflect.ownKeys(value).map((field): [string, unknown] => {
+    if (typeof field !== 'string' || !field.trim() || ['__proto__', 'prototype', 'constructor'].includes(field)
+      || (allowed && !allowed.includes(field))) fail(key)
+    const slot = Object.getOwnPropertyDescriptor(value, field)
+    if (!slot || !('value' in slot) || !slot.enumerable) fail(key)
+    return [field, slot.value]
+  })
+  if (!entries.length) fail(key)
+  return Object.fromEntries(entries)
+}
+
+function text(value: unknown, key: string): string {
+  if (typeof value !== 'string' || !value.trim()) fail(key)
+  return value
+}
+
+/**
+ * Validate and detach an annotation. No fallback to caller-owned mutable data.
+ * @param value - literal semantic options or generated manifest data.
+ * @param inputs - known wire names when a descriptor has been assembled.
+ * @returns a frozen projection, with absent keys omitted.
+ * @throws TypeError for unknown properties, invalid types or an unknown selection input.
+ */
+export function remoteSemantic(value: unknown, inputs?: ReadonlySet<string>): RemoteSemantic {
+  const data = record(value, 'options', ['title', 'implements', 'fields', 'selection', 'resource'])
+  const result: {
+    title?: string
+    implements?: readonly string[]
+    fields?: Readonly<Record<string, string>>
+    selection?: RemoteSelection
+    resource?: RemoteResource
+  } = {}
+  if (Object.hasOwn(data, 'title')) result.title = text(data.title, 'title')
+  if (Object.hasOwn(data, 'implements')) {
+    const traits = data.implements
+    if (!Array.isArray(traits) || !traits.length) fail('implements')
+    const names = Array.from(traits, (item: unknown) => text(item, 'implements'))
+    if (names.some(name => !/^[a-z][a-z0-9.-]*$/.test(name)) || new Set(names).size !== names.length) fail('implements')
+    result.implements = Object.freeze(names)
+  }
+  if (Object.hasOwn(data, 'fields')) {
+    const fields = record(data.fields, 'fields')
+    result.fields = Object.freeze(Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, text(v, 'fields')])))
+  }
+  if (Object.hasOwn(data, 'selection')) {
+    const link = record(data.selection, 'selection', ['from', 'collection', 'value', 'label', 'input', 'relation'])
+    const input = text(link.input, 'selection.input')
+    if (inputs && !inputs.has(input)) fail('selection.input')
+    const from = text(link.from, 'selection.from')
+    if (!/^[^#\s]+#[\w$.-]+\/[\w$.-]+$/.test(from)) fail('selection.from')
+    const relation = Object.hasOwn(link, 'relation') ? text(link.relation, 'selection.relation') : undefined
+    if (relation && !/^[a-z][a-z0-9.-]*$/.test(relation)) fail('selection.relation')
+    result.selection = Object.freeze({
+      from,
+      ...(relation ? { relation } : {}),
+      collection: link.collection === '' ? '' : text(link.collection, 'selection.collection'),
+      value: text(link.value, 'selection.value'),
+      label: text(link.label, 'selection.label'),
+      input,
+    })
+  }
+  if (Object.hasOwn(data, 'resource')) {
+    const spec = record(data.resource, 'resource', ['kind', 'collection', 'key', 'label', 'observe'])
+    const kind = text(spec.kind, 'resource.kind')
+    const observe = text(spec.observe, 'resource.observe')
+    if (!/^[a-z][a-z0-9.-]*$/.test(kind)) fail('resource.kind')
+    if (!/^[\w$-][\w$.-]*$/.test(observe)) fail('resource.observe')
+    if (inputs?.size) fail('resource.inputs')
+    result.resource = Object.freeze({
+      kind,
+      observe,
+      collection: spec.collection === '' ? '' : text(spec.collection, 'resource.collection'),
+      key: text(spec.key, 'resource.key'),
+      label: text(spec.label, 'resource.label'),
+    })
+  }
+  return Object.freeze(result)
+}
 
 type Method = TypertRemoteMethod<object, unknown> | TypertRemoteMethod<object, unknown, 'stream', unknown>
 type Parameter = TypertRemoteParameterSpec & { readonly wire: string }
@@ -50,6 +140,9 @@ class RemoteInfo implements TypertRemoteInfo {
       const parameters = definition.parameters.map(parameter => ({ ...parameter, wire: parameter.wire ?? parameter.name }))
       const descriptor = {
         ...definition,
+        ...(definition.semantic === undefined ? {} : {
+          semantic: remoteSemantic(definition.semantic, new Set(parameters.map(p => p.wire))),
+        }),
         id: `${this.spec.package}#${endpoint}`,
         namespace,
         method,

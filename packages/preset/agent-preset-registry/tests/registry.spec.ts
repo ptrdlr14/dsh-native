@@ -20,6 +20,36 @@ afterEach(async () => { for (const ctx of contexts.splice(0)) await ctx.fiber.di
 async function setup() { const ctx = await harness(); contexts.push(ctx); return ctx }
 
 describe('declarative preset revisions', () => {
+  it('observes the roster before and after scope withdrawal and stops a pending read', async () => {
+    const ctx = await setup()
+    const abort = new AbortController()
+    const stream = ctx.agentPresets.watchRoster(abort.signal)[Symbol.asyncIterator]()
+    expect(await stream.next()).toEqual({ value: { presets: [] }, done: false })
+    const next = stream.next()
+    const preset = await declare(ctx, contribution('standard'))
+    expect(await next).toMatchObject({ value: { presets: [{ id: 'standard', isDefault: true }] } })
+    await preset.dispose()
+    expect(await stream.next()).toEqual({ value: { presets: [] }, done: false })
+    const pending = stream.next()
+    abort.abort()
+    expect((await pending).done).toBe(true)
+  })
+
+  it('does not publish a stale asynchronous baseline after a definition was withdrawn', async () => {
+    const ctx = await setup()
+    const preset = await declare(ctx, contribution('standard'))
+    const abort = new AbortController()
+    const stream = ctx.agentPresets.watchRoster(abort.signal)[Symbol.asyncIterator]()
+    const removing = ctx.agentPresets.register({ id: 'temporary', plugins: [] })
+    const initial = stream.next()
+    await preset.dispose()
+    const unregister = await removing
+    const frame = await initial
+    expect(frame.value).toEqual({ presets: [{ id: 'temporary', isDefault: false }] })
+    abort.abort()
+    await stream.return?.()
+    await unregister()
+  })
   it('eagerly scopes tool and prompt registrations and shares one revision across Agents', async () => {
     const ctx = await setup()
     await declare(ctx, contribution('standard'))

@@ -26,6 +26,8 @@ Each package README and its subsystem reference own the exhaustive contracts.
 
 | Package | Role | ctx key |
 |---|---|---|
+| [`semantic-actions/`](semantic-actions/README.md) | Projects approved Typert reads as interactive actions | `ctx.semanticActions` |
+| [`semantic-compositions/`](semantic-compositions/README.md) | Stores and observes profile layouts | `ctx.semanticCompositions` |
 | [`commands/`](commands/README.md) | Lets users type slash commands that run directly against an agent without a model round trip | `ctx.commands` |
 | [`user-approval/`](user-approval/README.md) | Asks composed answerers for one-shot allow/reject decisions and fails closed without one | `ctx.approval` |
 | [`permission-presets/`](permission-presets/README.md) | Bundles sandbox mode with an approval policy into one user-facing Permissions selector | `ctx.permissionPresets` |

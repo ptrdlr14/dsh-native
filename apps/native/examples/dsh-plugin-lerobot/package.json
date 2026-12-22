@@ -1,0 +1,14 @@
+{
+  "name": "dsh-plugin-lerobot",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Simulation-only SO-100 plugin for DSH Semantic",
+  "exports": "./index.mjs",
+  "dependencies": {
+    "@lerobot/node": "0.3.0"
+  },
+  "scripts": {
+    "test": "node --test simulation.test.mjs"
+  }
+}

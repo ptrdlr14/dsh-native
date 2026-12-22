@@ -1,0 +1,111 @@
+{
+  "layout": {
+    "id": "afddcb85-224f-46fb-b9c7-542689aa782f",
+    "title": "交付工作台",
+    "parts": [
+      {
+        "id": "task-view.navigator",
+        "version": 1,
+        "instance": "12a48831-44f5-43a8-ac9d-863ec48c4994",
+        "area": "left"
+      },
+      {
+        "id": "task-view.kanban",
+        "version": 1,
+        "instance": "0348692d-f08a-4d1e-9812-9230e6aa3b3d",
+        "area": "center"
+      },
+      {
+        "id": "task-view.detail",
+        "version": 1,
+        "instance": "90205c37-61ba-485c-b188-1d2f1e895975",
+        "area": "right"
+      },
+      {
+        "id": "task-view.delivery-meter",
+        "version": 1,
+        "instance": "4e9f6e44-b0f0-40bf-960f-f19dce5c24c6",
+        "area": "bottom"
+      }
+    ],
+    "links": [
+      {
+        "from": {
+          "node": "12a48831-44f5-43a8-ac9d-863ec48c4994",
+          "port": "context"
+        },
+        "to": {
+          "node": "0348692d-f08a-4d1e-9812-9230e6aa3b3d",
+          "port": "context"
+        }
+      },
+      {
+        "from": {
+          "node": "12a48831-44f5-43a8-ac9d-863ec48c4994",
+          "port": "context"
+        },
+        "to": {
+          "node": "4e9f6e44-b0f0-40bf-960f-f19dce5c24c6",
+          "port": "context"
+        }
+      },
+      {
+        "from": {
+          "node": "0348692d-f08a-4d1e-9812-9230e6aa3b3d",
+          "port": "task"
+        },
+        "to": {
+          "node": "90205c37-61ba-485c-b188-1d2f1e895975",
+          "port": "task"
+        }
+      }
+    ]
+  },
+  "definitions": [],
+  "tool": {
+    "mode": "create",
+    "title": "交付工作台",
+    "views": [
+      {
+        "view": "V1",
+        "position": "N1",
+        "area": "left"
+      },
+      {
+        "view": "V3",
+        "position": "N2",
+        "area": "center"
+      },
+      {
+        "view": "V4",
+        "position": "N3",
+        "area": "right"
+      },
+      {
+        "view": "V6",
+        "position": "N4",
+        "area": "bottom"
+      }
+    ],
+    "links": [
+      {
+        "from": "N1",
+        "output": "context",
+        "to": "N2",
+        "input": "context"
+      },
+      {
+        "from": "N1",
+        "output": "context",
+        "to": "N4",
+        "input": "context"
+      },
+      {
+        "from": "N2",
+        "output": "task",
+        "to": "N3",
+        "input": "task"
+      }
+    ]
+  }
+}

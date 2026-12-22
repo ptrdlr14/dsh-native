@@ -127,6 +127,7 @@ export interface InvocationParameterModel {
 
 /** One strictly analyzed Host method exported through Typert Gateway. */
 export interface InvocationModel extends DocumentationModel {
+  readonly semantic?: import('@deepseek-ai/dsh-typert-protocol').RemoteSemantic
   readonly id: string
   readonly service: string
   readonly namespace: string

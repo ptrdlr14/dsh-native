@@ -1,0 +1,45 @@
+{
+  "mode": "create",
+  "title": "项目管理工作台",
+  "views": [
+    {
+      "view": "V1",
+      "position": "N1",
+      "area": "left"
+    },
+    {
+      "view": "V3",
+      "position": "N2",
+      "area": "right"
+    },
+    {
+      "view": "V2",
+      "position": "N3",
+      "area": "bottom"
+    }
+  ],
+  "expose": [
+    {
+      "side": "outputs",
+      "name": "项目上下文",
+      "node": "N1",
+      "port": "context"
+    }
+  ],
+  "links": [
+    {
+      "from": "N1",
+      "output": "context",
+      "to": "N2",
+      "input": "context",
+      "required": true
+    },
+    {
+      "from": "N1",
+      "output": "context",
+      "to": "N3",
+      "input": "context",
+      "required": true
+    }
+  ]
+}

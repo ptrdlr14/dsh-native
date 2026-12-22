@@ -92,8 +92,55 @@ interface InvocationParameterDescriptor {
 ```
 
 ```ts type-equiv
+/** An optional suggestion for filling an input from one explicitly selected row. */
+interface RemoteSelection {
+  /** Optional public relation name for consumers of the source resource. */
+  readonly relation?: string
+  /** Package-qualified source method ID. */
+  readonly from: string
+  /** Array property of the source result, or an empty string for a root array. */
+  readonly collection: string
+  /** Row property supplying the input value. */
+  readonly value: string
+  /** Row property used to present the choice. */
+  readonly label: string
+  /** Destination wire parameter name. */
+  readonly input: string
+}
+```
+
+```ts type-equiv
+/** One collection returned by a unary read and its same-service snapshot stream. */
+interface RemoteResource {
+  /** Versioned domain identity of this collection. */
+  readonly kind: string
+  /** Array property of each snapshot, or an empty string for a root array. */
+  readonly collection: string
+  /** Required unique, nonempty string field on each row. */
+  readonly key: string
+  /** Display field on each row. Consumers fall back to the key. */
+  readonly label: string
+  /** Export name of the same namespace's cancellable, argument-free stream. */
+  readonly observe: string
+}
+```
+
+```ts type-equiv
+/** Public annotations, independent of publication policy, argument codecs and permissions. */
+interface RemoteSemantic {
+  readonly title?: string
+  readonly implements?: readonly string[]
+  readonly fields?: Readonly<Record<string, string>>
+  readonly selection?: RemoteSelection
+  readonly resource?: RemoteResource
+}
+```
+
+```ts type-equiv
 /** Carrier-independent description of one exported method invocation. */
 interface InvocationDescriptor {
+  /** Optional method semantics. These carry no publication or access rights. */
+  readonly semantic?: RemoteSemantic
   /** Globally stable generated identity. */
   readonly id: string
   /** Cordis service key owning the method. */
@@ -323,6 +370,8 @@ type RemoteAccessResource =
  *   wire carries them; the default `never` admits readers of any tuple.
  */
 interface RemoteScopeOptions<WireArgs extends readonly unknown[] = never> {
+  /** Data-only interaction metadata preserved in generated descriptors. */
+  readonly semantic?: RemoteSemantic
   /** Exported endpoint method; omission retains the implementation member name. */
   readonly name?: string
   /**
@@ -524,6 +573,15 @@ Registry of access policies, the Gateway's access decisions, list filtering, and
  * @throws Error when `kind` already has a policy.
  */
 registerPolicy<K extends Exclude<keyof PrincipalMap, 'owner'>>(kind: K, policy: RemoteAccessPolicy<PrincipalMap[K]>): () => void
+
+/**
+ * Recheck live Host bindings synchronously, even when opposing permission
+ * changes would coalesce into one unchanged snapshot on the wire.
+ * @param principal - the identity whose changes should trigger a check.
+ * @param listener - synchronous invalidation callback, owned by the consumer.
+ * @returns disposer removing only this listener.
+ */
+onInvalidate(principal: Principal, listener: () => void): () => Promise<void>
 
 /**
  * Report that the bindings or condition answers for `principal` may have

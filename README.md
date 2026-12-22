@@ -1,6 +1,22 @@
-# DeepSeek Harness
+# DSH Native
 
 English | [中文](README.zh.md)
+
+This independent development fork of [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) adds a [Web workspace](apps/native/README.md) and an [NSH macOS client](apps/nsh/README.md). They share one Cordis root per host. Each client manages its own layouts and selections. The project is experimental and intended for trusted local development.
+
+## Try a composition
+
+With Node.js ^24.22.3 or >=26.13.1 and pnpm 11.28.5, run these commands from a Git checkout.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run build:artifacts
+pnpm run research:hybrid --studio
+```
+
+Open the printed Studio URL. The [walkthrough](docs/semantic/migration/unified.md) connects product selection to shipping quotes without model credentials. On macOS with NSH 0.10.1, run `pnpm native:nsh` in a second terminal and select the same local port. Run `pnpm native` for the regular host. The instructions below describe the upstream project.
+
+## Upstream project
 
 DeepSeek Harness (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
 

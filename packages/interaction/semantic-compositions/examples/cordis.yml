@@ -1,0 +1,24 @@
+- id: typert-registry
+  name: '@deepseek-ai/dsh-typert-registry'
+- id: api-remote-access
+  name: '@deepseek-ai/dsh-api-remote-access'
+- id: api-gateway
+  name: '@deepseek-ai/dsh-api-gateway'
+- id: session-store
+  name: '@deepseek-ai/dsh-session-store'
+- id: session-data-persisted
+  name: '@deepseek-ai/dsh-session-data-persisted'
+- id: session-projection
+  name: '@deepseek-ai/dsh-session-projection'
+- id: agent
+  name: '@deepseek-ai/dsh-agent'
+- id: agent-preset-registry
+  name: '@deepseek-ai/dsh-agent-preset-registry'
+  config:
+    default: reader
+- id: semantic-actions
+  name: '@deepseek-ai/dsh-semantic-actions'
+- id: semantic-compositions
+  name: '@deepseek-ai/dsh-semantic-compositions'
+- id: typert-loader
+  name: '@deepseek-ai/dsh-typert-loader'

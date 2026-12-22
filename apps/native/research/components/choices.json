@@ -1,0 +1,66 @@
+[
+  {
+    "reverse": false,
+    "wanted": 0,
+    "describe": false,
+    "expected": "V6",
+    "reply": "ask",
+    "match": false
+  },
+  {
+    "reverse": false,
+    "wanted": 0,
+    "describe": true,
+    "expected": "V6",
+    "reply": "V6",
+    "match": true
+  },
+  {
+    "reverse": false,
+    "wanted": 1,
+    "describe": false,
+    "expected": "V7",
+    "reply": "ask",
+    "match": false
+  },
+  {
+    "reverse": false,
+    "wanted": 1,
+    "describe": true,
+    "expected": "V7",
+    "reply": "V7",
+    "match": true
+  },
+  {
+    "reverse": true,
+    "wanted": 0,
+    "describe": true,
+    "expected": "V7",
+    "reply": "V7",
+    "match": true
+  },
+  {
+    "reverse": true,
+    "wanted": 0,
+    "describe": false,
+    "expected": "V7",
+    "reply": "ask",
+    "match": false
+  },
+  {
+    "reverse": true,
+    "wanted": 1,
+    "describe": true,
+    "expected": "V6",
+    "reply": "V6",
+    "match": true
+  },
+  {
+    "reverse": true,
+    "wanted": 1,
+    "describe": false,
+    "expected": "V6",
+    "reply": "ask",
+    "match": false
+  }
+]

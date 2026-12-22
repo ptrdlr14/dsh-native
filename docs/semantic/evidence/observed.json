@@ -1,0 +1,87 @@
+{
+  "boot": {
+    "beforeWebInstall": 0,
+    "afterWebInstall": 5,
+    "oneRoot": true
+  },
+  "rebind": {
+    "changed": true,
+    "old": "unavailable",
+    "ended": true
+  },
+  "reads": [
+    {
+      "subscriptions": 1,
+      "opening": 1,
+      "discovery": 1,
+      "unchangedInvalidation": 1
+    },
+    {
+      "subscriptions": 8,
+      "opening": 36,
+      "discovery": 8,
+      "unchangedInvalidation": 8
+    },
+    {
+      "subscriptions": 32,
+      "opening": 528,
+      "discovery": 32,
+      "unchangedInvalidation": 32
+    },
+    {
+      "subscriptions": 64,
+      "opening": 2080,
+      "discovery": 64,
+      "unchangedInvalidation": 64
+    }
+  ],
+  "nextSubscription": "limit",
+  "cancellation": [
+    {
+      "cooperates": false,
+      "aborted": true,
+      "commits": 1,
+      "reply": "retired"
+    },
+    {
+      "cooperates": true,
+      "aborted": true,
+      "commits": 0,
+      "reply": "retired"
+    }
+  ],
+  "link": {
+    "save": true,
+    "clientLinked": false
+  },
+  "schedules": [
+    {
+      "order": [
+        "calendar",
+        "kanban"
+      ],
+      "equalSet": true,
+      "presentationOrder": [
+        "task-view.navigator",
+        "task-view.statistics",
+        "task-view.detail",
+        "task-view.calendar",
+        "task-view.kanban"
+      ]
+    },
+    {
+      "order": [
+        "kanban",
+        "calendar"
+      ],
+      "equalSet": true,
+      "presentationOrder": [
+        "task-view.navigator",
+        "task-view.statistics",
+        "task-view.detail",
+        "task-view.kanban",
+        "task-view.calendar"
+      ]
+    }
+  ]
+}

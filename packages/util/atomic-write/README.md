@@ -62,6 +62,8 @@ Windows retries one `EPERM` when the lock cannot be observed, because its holder
 
 The lock's parent directory must already exist, so `withFileLock` rejects an invalid parent hierarchy before running the operation. A process that exits while holding the lock leaves the lock sibling behind, and the next writer takes it over. A lock whose record is empty or incomplete, or names a PID that a live process reused, is not taken over; later writers time out with `FileLockError` `FILE_LOCK_TIMEOUT`, which names the `lockPath`, and an operator removes it only after verifying that no writer still owns it. An optional `signal` cancels acquisition and contention waits; the operation owns cancellation after it starts.
 
+An optional synchronous `beforeRename` guard runs after staging and before each rename attempt. Throw to stop publication and remove the temporary file. The guard cannot cancel a rename already submitted to the operating system.
+
 -----
 
 <a id="understand-the-implementation"></a>

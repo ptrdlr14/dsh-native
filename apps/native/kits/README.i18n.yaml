@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write apps/native/kits/README.md
+/independent-native-plugins:
+  en: f885f0f5af06093c
+  zh: 288671f022a9592e
+/independent-native-plugins/run-a-project-outside-the-checkout:
+  en: 6134cd7350a34c5e
+  zh: 5a779894122a7f8f
+/independent-native-plugins/package-contract:
+  en: 7426cac1aea3d6fa
+  zh: 728f793bebd23a06
+/independent-native-plugins/package-a-simulator-and-desktop:
+  en: a641612eb97b33ab
+  zh: 829827f4908a2961
+/independent-native-plugins/lifecycle-and-limits:
+  en: 4cf9013b45bb57e7
+  zh: 3d62b2e14f23f85b

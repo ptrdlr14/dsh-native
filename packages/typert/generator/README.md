@@ -58,6 +58,8 @@ Every generated parameter spec contains both `codec` and `strictCodec`, derived 
 
 `WorkspaceTypertGenerator` analyzes all contributors of each selected face before filtering emitted packages, so a package subset retains the same declaration merges and output bytes as a complete build.
 
+The analyzer reads literal semantic options without executing application code. It rejects unknown keys, computed values, duplicate traits and a selection whose input is absent from the wire parameter list. The same invocation model feeds both artifacts. The standalone remote-info module shares validation with the decorator, Loader and registry without a runtime dependency on the TypeScript compiler. See the [protocol declaration](../protocol/README.md).
+
 ### Analyzing a workspace statically
 
 Static consumers call `WorkspaceAnalyzer` directly against the workspace's `tsconfig.host.json` and `tsconfig.client.json` aggregates, select a face and package subset, and read the resulting `FaceModel` and type graph without emitting or loading runtime artifacts. `analyzeInBatches()` processes a large package selection through bounded compiler programs with the same model shape, and `discoverPackages()` finds contributing packages without building a type-checker program; its optional `package.json` predicate skips a package before its sources or project config are read. Typert parses only the tsconfigs of packages it analyzes; validating every referenced tsconfig belongs to package compilation with `tsc -b`.

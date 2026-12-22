@@ -594,7 +594,15 @@ async list(): Promise<AgentPreset[]>
 /** Read the selection roster.
  * @returns Current presets, each marked when it is the default.
  */
-@Remote('list') async remoteExportList(): Promise<AgentPresetRoster>
+@Remote({ name: 'list', semantic: { title: 'Agent 预设列表', implements: ['agent-preset.list.v1'], resource: { kind: 'agent-preset.roster.v1', collection: 'presets', key: 'id', label: 'name', observe: 'watch' }, fields: { id: '预设 ID', name: '名称', description: '说明', isDefault: '默认预设', broken: '异常' }, }, }) async remoteExportList(): Promise<AgentPresetRoster>
+
+/**
+ * Observe the current roster, then replacements on registration, withdrawal or default changes.
+ * A change while a diagnostic is pending invalidates that read before publication.
+ * @param signal - the observing caller's cancellation signal.
+ * @returns complete rosters. Consecutive changes may coalesce.
+ */
+@Remote({ name: 'watch', mode: 'stream' }) async *watchRoster(signal: AbortSignal): AsyncIterable<AgentPresetRoster>
 
 /** Resolve an identity without starting an Agent.
  * @param id Explicit preset or the current default.
@@ -607,7 +615,7 @@ async resolve(id?: string): Promise<AgentPreset>
  * @param agentPreset Preset identity.
  * @returns The declared composition beside its published metadata.
  */
-@Remote('read') readDocument(agentPreset: string): Promise<AgentPresetDocument>
+@Remote({ name: 'read', semantic: { title: 'Agent 预设文档', implements: ['agent-preset.read.v1'], fields: { agentPreset: '预设 ID', name: '名称', description: '说明', content: '声明内容' }, selection: { from: '@deepseek-ai/dsh-agent-preset-registry#agentPresets/list', relation: 'detail', collection: 'presets', value: 'id', label: 'name', input: 'agentPreset', }, }, }) readDocument(agentPreset: string): Promise<AgentPresetDocument>
 
 /** Bind an unpublished Agent to the current preset revision.
  * @param ctx Agent context from its setup callback.

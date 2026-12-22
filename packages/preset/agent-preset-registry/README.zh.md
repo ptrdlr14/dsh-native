@@ -47,6 +47,10 @@ Web 内置定义来自 `dsh-web-app` bundle，[`sdk-preset` profile](../../bundl
 
 注册表不写入任何声明。`read` Remote 把一条声明的子插件列表按 entry-list YAML 方言（含 `!!js` 条件）渲染回来，供客户端展示 preset 的组成；没有任何接口接受 YAML 写回。新建 preset 或覆盖内置 preset 都是 bundle 补丁：插入一行 `@deepseek-ai/dsh-agent-preset`，或按该行 id 写覆盖补丁，再用 `plugin_manager` 安装到 profile；创造模式在对话中编写这类 bundle。
 
+列表与读取方法分别声明 agent-preset.list.v1 和 agent-preset.read.v1。读取方法建议将选中的 presets.id 填入 agentPreset。填值不会发起调用，读取文档仍需授权。开放 YAML 读取前应检查实际插件配置。
+
+watch 返回当前预设列表，注册、撤回或动态默认值变化后发布替换快照。连续变化可以合并。快照包含读取时的诊断，诊断本身发生变化不会单独通知。关联的文档读取仍须另行触发。LiveShare 仅允许所有者使用该流。
+
 <a id="understand-the-implementation"></a>
 ## 理解实现
 

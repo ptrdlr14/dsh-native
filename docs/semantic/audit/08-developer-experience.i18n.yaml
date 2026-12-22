@@ -1,0 +1,10 @@
+# Bilingual-pair consistency record for 08-developer-experience.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/semantic/audit/08-developer-experience.md
+/08-independent-consumption:
+  en: af39067f9a49aad5
+  zh: 0a19c7790599fea2
+/08-independent-consumption/f9-data-portability-and-presentation-portability-differ:
+  en: 7112110c0a5f8093
+  zh: 79d80b5818258b3d

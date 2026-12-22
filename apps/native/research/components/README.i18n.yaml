@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write apps/native/research/components/README.md
+/agent-composition-of-independent-views:
+  en: 4f23ece6c4d56def
+  zh: c518483c5c291039
+/agent-composition-of-independent-views/try-the-study:
+  en: abbbb3ccfc400e1e
+  zh: f298bcab2269f874
+/agent-composition-of-independent-views/interaction-cases:
+  en: 696a95734119d57e
+  zh: 3797f97ebc3d4e28
+/agent-composition-of-independent-views/identical-view-titles:
+  en: 2a7d5d368eceb1f7
+  zh: b3e8346925d3e329
+/agent-composition-of-independent-views/reproduce:
+  en: 95f6e0412680a11e
+  zh: 61f2df1116e9e62a

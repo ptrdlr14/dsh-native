@@ -15,6 +15,7 @@ import type {} from '@deepseek-ai/dsh-sandbox-policy'
 import type {} from '@deepseek-ai/cordis-plugin-loader'
 import { actionCardProjection, type ActionCardState } from './projection.ts'
 import type { ActionCardDecision, ActionCardFields, ActionCardId, ActionCardProposal, ActionCardResult, ActionCardView } from './types.ts'
+export { withoutActionCards } from './fence.ts'
 export type * from './types.ts'
 
 /** The user switch for the skills that offer cards. */

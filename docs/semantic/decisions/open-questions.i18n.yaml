@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for open-questions.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/semantic/decisions/open-questions.md
+/composition-design-interviews:
+  en: 0c649c6da3db1a10
+  zh: 1e96a0b9efbff27b
+/composition-design-interviews/primary-clients-and-extension-lifecycle:
+  en: cc52b7f83cf1bbd8
+  zh: c21fdb7432b5c569
+/composition-design-interviews/shared-ui-declarations-and-optional-platform-implementations:
+  en: 177eb65159042829
+  zh: c9ab21f48749f48f
+/composition-design-interviews/automatic-ui-generation-and-withdrawal-of-presentation-contributions:
+  en: 7e4cd7f1c5ef1a8a
+  zh: 87e0f93dc9ad2357
+/composition-design-interviews/renderer-compatibility-and-selection:
+  en: 0ba37ce4b1d7c689
+  zh: 8f792bcc4c9185f1
+/composition-design-interviews/independent-user-workspaces-in-nsh-and-web:
+  en: df9ed2db25ba7b89
+  zh: 4b9c4882f10dec1a
+/composition-design-interviews/discovering-and-composing-capabilities-first:
+  en: d2bd2eaa587e1e31
+  zh: 628caca1b3ae3649
+/composition-design-interviews/round-one-selected-c-declarative-composition-and-reactive-activation:
+  en: ffa4c3baf01cc301
+  zh: 444cc83681237242
+/composition-design-interviews/round-two-selected-c-independent-settings-for-each-placement:
+  en: 21d36103b2649496
+  zh: 6502c96e3d508993
+/composition-design-interviews/round-three-selected-b-independent-copies:
+  en: abf6f8c74b4628aa
+  zh: f28c934329777206
+/composition-design-interviews/the-agent-chooses-when-to-offer-an-interactive-card:
+  en: 51ce7880ccb00492
+  zh: 85d91513b49e9f77
+/composition-design-interviews/interactive-cards-in-conversation-history:
+  en: 9d2cd376c9e2c736
+  zh: acfd9275ed2702de
+/composition-design-interviews/later-decisions-and-prerequisites:
+  en: 8eceaa25daad4719
+  zh: ac8e2c9b452ad2c1

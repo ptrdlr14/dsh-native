@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>组件联动实验 · Cordis Native</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui;color:#1b293f;background:#f5f7fb}
+main{max-width:1320px;margin:auto;padding:26px 24px 8px}header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+small{color:#46619a;letter-spacing:.11em;font-weight:630}h1{margin:4px 0 14px;font-size:27px}header{justify-content:space-between}
+button{font:inherit;padding:7px 14px;border-radius:10px;border:1px solid #dce2ee;background:white;color:#3b4c64;cursor:pointer}
+button[aria-pressed=true]{background:#245dcb;color:white;border-color:#245dcb}
+p{margin:14px 0 3px;color:#43546a}#status{font-size:13px;color:#516478}iframe{display:block;width:100%;border:0;min-height:550px}
+@media(max-width:640px){main{padding:16px 14px 4px}h1{font-size:23px}button{font-size:14px;padding:6px 9px}}
+</style>
+<main><header><small>DSH SEMANTIC　/　独立组件研究</small><span id="status">正在连接只读预览</span></header>
+<h1>同一组组件，四种联动</h1><nav></nav><p id="note"></p></main>
+<iframe title="工作台只读预览"></iframe>
+<script type="module">
+const plans=await fetch('/cases.json').then(r=>r.json())
+const modes=[
+ ['project','项目联动','先显示全部任务。选一个项目，看板和完成概览会一起更新。'],
+ ['required','等待选择','看板和完成概览需要先收到项目选择。选择“不限项目”会让它们重新等待。'],
+ ['delivery','任务详情','选项目，再点看板上的任务。任务详情跟随选中的任务，底部仪表由另一个插件提供。'],
+ ['split','独立筛选','左侧选择控制看板，右侧选择控制交付仪表。试着选择两个不同的项目。']
+]
+const frame=document.querySelector('iframe')
+const buttons=[]
+function select(index){
+ const [key,title,note]=modes[index]
+ buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(index===i)))
+ document.querySelector('#note').textContent=note
+ frame.contentWindow.postMessage({type:'layout-preview',...plans[key]},location.origin)
+}
+for(const [index,[key,title]] of modes.entries()){
+ const button=document.createElement('button')
+ button.textContent=title
+ button.onclick=()=>select(index)
+ document.querySelector('nav').append(button)
+ buttons.push(button)
+}
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.source!==frame.contentWindow)return
+ if(event.data==='preview-ready')select(0)
+ if(event.data==='preview-rendered'||event.data==='preview-wait')
+ document.querySelector('#status').textContent=event.data==='preview-rendered'?'已连接 · 只读预览':'等待组件恢复'
+})
+frame.addEventListener('load',()=>{
+ const body=frame.contentDocument.body
+ new ResizeObserver(()=>{frame.style.height=Math.ceil(body.getBoundingClientRect().height+32)+'px'}).observe(body)
+})
+frame.src='/semantic/studio/#preview'
+</script></html>
